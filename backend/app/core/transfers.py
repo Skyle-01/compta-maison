@@ -6,6 +6,7 @@ from datetime import date
 from pathlib import Path
 from typing import Literal, NamedTuple
 
+from app.core.categorize import apply_rules_in
 from app.core.triage import label_key
 from app.db import (
     account_names,
@@ -21,7 +22,7 @@ TRANSFER_WINDOW_DAYS = 3
 # "VIR" ("VIR vers …", "VIREMENT …", "VIR SEPA …"): a convention, not personal data. Used when
 # the transfer_markers table is empty.
 DEFAULT_TRANSFER_MARKERS: tuple[str, ...] = ("VIR",)
-# A marker that accepts any label — restores pairing on amount + date alone.
+# A marker that accepts any label - restores pairing on amount + date alone.
 ANY_LABEL = "*"
 
 TransferMode = Literal["transfer", "none", "auto"]
@@ -82,7 +83,7 @@ def _is_external_deposit(
 
 def has_transfer_marker(libelle: str, markers: Sequence[str]) -> bool:
     """True if the label starts with one of the markers (case-insensitive, leading spaces
-    ignored). Unlike rules — substrings anywhere in the label — markers match the start only,
+    ignored). Unlike rules - substrings anywhere in the label - markers match the start only,
     so a card payment at a merchant containing 'VIR' isn't taken for a virement."""
     if ANY_LABEL in markers:
         return True
@@ -254,8 +255,8 @@ def recompute_transfers_in(conn: sqlite3.Connection) -> int:
     pair by hand (pair_manually). Both legs get a shared `transfer_group_id` and `kind='transfer'`
     so they drop out of income/expense/balance.
 
-    Only non-manual rows are touched (kind_manual=1 — a manual pair, unpair or single-row
-    decision — is left as the user set it). Idempotent.
+    Only non-manual rows are touched (kind_manual=1 - a manual pair, unpair or single-row
+    decision - is left as the user set it). Idempotent.
 
     A final pass marks deposits to *external* savings accounts (a child's Livret A, which have a
     `deposit_pattern` but no imported statement) as `kind='transfer'` too, so they drop out of
@@ -263,7 +264,7 @@ def recompute_transfers_in(conn: sqlite3.Connection) -> int:
     transfer_group_id), are not subject to the markers, and are surfaced as derived Épargne
     leaves by category_tree.
 
-    Returns the number of legs flagged as transfers — the freshly-paired internal legs plus the
+    Returns the number of legs flagged as transfers - the freshly-paired internal legs plus the
     external-savings deposits (re)marked on this run (the reset above restores everything to
     income/expense first, so the count is stable across runs, not strictly "newly changed").
     """
@@ -370,13 +371,14 @@ def pair_manually(db_path: Path, a_id: int, b_id: int) -> int:
         )
         # Same transaction as the decision: a failure here must not leave it stored without the cleanup.
         recompute_transfers_in(conn)
+        apply_rules_in(conn)  # a released leg is a real flow again, a paired one carries no category
     return group
 
 
 def set_transfer_mode(db_path: Path, transaction_id: int, mode: TransferMode) -> list[int]:
     """Manual transfer decision on one row; returns the ids it touched.
 
-    - "none": not a transfer — the row and its group partner (if any) go back to their
+    - "none": not a transfer - the row and its group partner (if any) go back to their
       amount-derived income/expense, flagged manual so detection won't pair them again.
     - "transfer": the row alone is a transfer (single-legged, e.g. money sent to an account whose
       statement isn't imported); a previous partner goes back to automatic detection.
@@ -425,4 +427,5 @@ def set_transfer_mode(db_path: Path, transaction_id: int, mode: TransferMode) ->
                 ],
             )
         recompute_transfers_in(conn)  # same transaction as the decision
+        apply_rules_in(conn)  # a released row is a real flow again, a transfer carries no category
     return touched

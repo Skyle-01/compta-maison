@@ -3,6 +3,7 @@ import random
 import pytest
 
 from app.core.categorize import income_and_expenses, transfers_summary, uncategorized_balance
+from app.core.recompute import recompute_all
 from app.core.transfers import (
     Leg,
     account_refs,
@@ -22,6 +23,11 @@ from tests.conftest import import_rows
 def _kinds(db) -> dict[str, str]:
     with connect(db) as conn:
         return dict(conn.execute("SELECT libelle, kind FROM transactions").fetchall())
+
+
+def _ids(db) -> dict[str, int]:
+    with connect(db) as conn:
+        return dict(conn.execute("SELECT libelle, id FROM transactions").fetchall())
 
 
 class TestRecomputeTransfers:
@@ -280,15 +286,10 @@ class TestTransferCandidates:
         ("2026-09-03", "2026-09-03", "VIR vers LOGEMENT", 570, 0, "PERSO"),
     )
 
-    @staticmethod
-    def _ids(db) -> dict[str, int]:
-        with connect(db) as conn:
-            return dict(conn.execute("SELECT libelle, id FROM transactions").fetchall())
-
     def test_ambiguous_leg_gets_every_candidate_closest_first(self, db):
         import_rows(db, *self.AMBIGUOUS)
         recompute_transfers(db)
-        ids = self._ids(db)
+        ids = _ids(db)
         found = transfer_candidates(db, ids.values())
         assert found[ids["VIR vers LOGEMENT"]] == [ids["VIR INST LOCATAIRE DUPONT"], ids["VIR de MOI MEME"]]
         assert found[ids["VIR de MOI MEME"]] == [ids["VIR vers LOGEMENT"]]
@@ -300,7 +301,7 @@ class TestTransferCandidates:
             ("2026-09-05", "2026-09-05", "VIR de COMPTE PERSO", 0, 570, "LOCATIF"),
             ("2026-09-03", "2026-09-03", "VIR vers LOGEMENT", 570, 0, "PERSO"),
         )
-        ids = self._ids(db)
+        ids = _ids(db)
         found = transfer_candidates(db, [ids["VIR vers LOGEMENT"]])
         assert found == {
             ids["VIR vers LOGEMENT"]: [ids["VIR de COMPTE PERSO"], ids["VIR INST LOCATAIRE DUPONT"]]
@@ -308,7 +309,7 @@ class TestTransferCandidates:
 
     def test_paired_rows_take_no_part(self, db):
         import_rows(db, *self.AMBIGUOUS)
-        ids = self._ids(db)
+        ids = _ids(db)
         pair_manually(db, ids["VIR vers LOGEMENT"], ids["VIR de MOI MEME"])
         assert transfer_candidates(db, ids.values()) == {}
 
@@ -316,7 +317,7 @@ class TestTransferCandidates:
         # A third credit keeps the debit ambiguous once the rent is ruled out (else it auto-pairs).
         import_rows(db, *self.AMBIGUOUS, ("2026-09-05", "2026-09-05", "VIR SEPA AMI", 0, 570, "JOINT"))
         recompute_transfers(db)
-        ids = self._ids(db)
+        ids = _ids(db)
         set_transfer_mode(db, ids["VIR INST LOCATAIRE DUPONT"], "none")
         found = transfer_candidates(db, ids.values())
         assert found[ids["VIR vers LOGEMENT"]] == [ids["VIR de MOI MEME"], ids["VIR SEPA AMI"]]
@@ -328,7 +329,7 @@ class TestTransferCandidates:
             ("2026-06-10", "2026-06-10", "VIR vers LIVRET", 100, 0, "PERSO"),
             ("2026-06-10", "2026-06-10", "VIR de COMPTE JOINT", 0, 100, "LOCATIF"),
         )
-        assert transfer_candidates(db, self._ids(db).values()) == {}
+        assert transfer_candidates(db, _ids(db).values()) == {}
 
     def test_no_ids_no_query(self, db):
         assert transfer_candidates(db, []) == {}
@@ -411,11 +412,6 @@ class TestManualTransfers:
     )
 
     @staticmethod
-    def _ids(db) -> dict[str, int]:
-        with connect(db) as conn:
-            return dict(conn.execute("SELECT libelle, id FROM transactions").fetchall())
-
-    @staticmethod
     def _state(db) -> dict[str, tuple]:
         with connect(db) as conn:
             return {
@@ -445,13 +441,13 @@ class TestManualTransfers:
         import_rows(db, *self.DEPOSIT_AND_GIFT)
         recompute_transfers(db)
         for mode in modes:
-            set_transfer_mode(db, self._ids(db)["VIR VERS LIVRET ENFANT"], mode)
+            set_transfer_mode(db, _ids(db)["VIR VERS LIVRET ENFANT"], mode)
         assert self._state(db)["VIR VERS LIVRET ENFANT"] == ("transfer", 0, False)
         assert income_and_expenses(db, "2026-06") == (50.0, 0.0)
 
     def test_pair_manually_rejects_external_deposit(self, db):
         import_rows(db, *self.DEPOSIT_AND_GIFT)
-        ids = self._ids(db)
+        ids = _ids(db)
         with pytest.raises(ValueError, match="épargne externe"):
             pair_manually(db, ids["VIR VERS LIVRET ENFANT"], ids["VIR SEPA MAMIE"])
 
@@ -466,7 +462,7 @@ class TestManualTransfers:
             "VIR vers Livret Enfant": ("transfer", 0, False),
             "VIR SEPA MAMIE": ("income", 0, False),
         }
-        ids = self._ids(db)
+        ids = _ids(db)
         with pytest.raises(ValueError, match="épargne externe"):
             pair_manually(db, ids["VIR vers Livret Enfant"], ids["VIR SEPA MAMIE"])
 
@@ -478,14 +474,14 @@ class TestManualTransfers:
             ("2026-06-10", "2026-06-10", "RETRAIT DAB", 50, 0, "PERSO"),
             ("2026-06-10", "2026-06-10", "INTERETS VERS LIVRET ENFANT", 0, 50, "LIVRET"),
         )
-        ids = self._ids(db)
+        ids = _ids(db)
         pair_manually(db, ids["RETRAIT DAB"], ids["INTERETS VERS LIVRET ENFANT"])
         assert self._state(db)["INTERETS VERS LIVRET ENFANT"][0] == "transfer"
 
     def test_manual_unpair_survives_recompute(self, db):
         import_rows(db, *self.LEGS)
         recompute_transfers(db)
-        touched = set_transfer_mode(db, self._ids(db)["VIR vers LIVRET"], "none")
+        touched = set_transfer_mode(db, _ids(db)["VIR vers LIVRET"], "none")
         assert len(touched) == 2
         recompute_transfers(db)
         assert self._state(db) == {
@@ -493,10 +489,30 @@ class TestManualTransfers:
             "VIR de COMPTE": ("income", 1, False),
         }
         # Unpaired legs no longer share a group: "auto" releases one row at a time.
-        set_transfer_mode(db, self._ids(db)["VIR de COMPTE"], "auto")
+        set_transfer_mode(db, _ids(db)["VIR de COMPTE"], "auto")
         assert self._state(db)["VIR de COMPTE"] == ("income", 0, False)  # its old partner is still manual
-        set_transfer_mode(db, self._ids(db)["VIR vers LIVRET"], "auto")
+        set_transfer_mode(db, _ids(db)["VIR vers LIVRET"], "auto")
         assert self._state(db)["VIR vers LIVRET"] == ("transfer", 0, True)
+
+    def test_transfer_carries_no_category_until_released(self, db):
+        import_rows(db, *self.LEGS)
+        with connect(db) as conn:
+            courses = conn.execute("INSERT INTO categories (name) VALUES ('Courses')").lastrowid
+            loisirs = conn.execute("INSERT INTO categories (name) VALUES ('Loisirs')").lastrowid
+            for category, pattern in ((courses, "VIR"), (loisirs, "LIVRET")):
+                conn.execute(
+                    "INSERT INTO label_rules (category_id, pattern) VALUES (?, ?)", (category, pattern)
+                )
+        recompute_all(db)
+
+        def categories() -> dict[str, int | None]:
+            with connect(db) as conn:
+                return dict(conn.execute("SELECT libelle, category_id FROM transactions").fetchall())
+
+        assert categories() == {"VIR vers LIVRET": None, "VIR de COMPTE": None}  # paired: no category
+        set_transfer_mode(db, _ids(db)["VIR vers LIVRET"], "none")
+        # Released: the rules decide again, a two-category match stays a conflict (uncategorised).
+        assert categories() == {"VIR vers LIVRET": None, "VIR de COMPTE": courses}
 
     def test_manual_pair_outside_window_survives_recompute(self, db):
         import_rows(
@@ -504,7 +520,7 @@ class TestManualTransfers:
             ("2026-06-10", "2026-06-10", "CHEQUE 123", 500, 0, "PERSO"),
             ("2026-06-15", "2026-06-15", "REMISE CHEQUE", 0, 500, "JOINT"),
         )
-        ids = self._ids(db)
+        ids = _ids(db)
         pair_manually(db, ids["CHEQUE 123"], ids["REMISE CHEQUE"])
         recompute_transfers(db)
         assert self._state(db) == {
@@ -518,7 +534,7 @@ class TestManualTransfers:
         import_rows(db, *self.LEGS, ("2026-06-20", "2026-06-20", "VIR de PERSO", 0, 500, "JOINT"))
         recompute_transfers(db)
         assert self._state(db)["VIR de COMPTE"] == ("transfer", 0, True)
-        ids = self._ids(db)
+        ids = _ids(db)
         pair_manually(db, ids["VIR vers LIVRET"], ids["VIR de PERSO"])
         with connect(db) as conn:
             sizes = [
@@ -532,7 +548,7 @@ class TestManualTransfers:
 
     def test_mark_single_row_transfer_then_auto(self, db):
         import_rows(db, ("2026-06-10", "2026-06-10", "VIR vers COMPTE TIERS", 80, 0, "PERSO"))
-        row_id = self._ids(db)["VIR vers COMPTE TIERS"]
+        row_id = _ids(db)["VIR vers COMPTE TIERS"]
         set_transfer_mode(db, row_id, "transfer")
         assert self._state(db)["VIR vers COMPTE TIERS"] == ("transfer", 1, False)
         assert income_and_expenses(db, "2026-06") == (0, 0)
@@ -547,7 +563,7 @@ class TestManualTransfers:
             ("2026-06-10", "2026-06-10", "C", 0, 400, "JOINT"),
             ("2026-06-10", "2026-06-10", "D", 0, 500, "PERSO"),
         )
-        ids = self._ids(db)
+        ids = _ids(db)
         for a, b in (("A", "B"), ("A", "C"), ("A", "D"), ("A", "A")):
             with pytest.raises(ValueError):
                 pair_manually(db, ids[a], ids[b])

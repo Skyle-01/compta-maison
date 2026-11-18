@@ -42,7 +42,7 @@ def apply_rules(db_path: Path) -> None:
 
 
 def apply_rules_in(conn: sqlite3.Connection) -> None:
-    """Re-categorise all non-manual transactions from label_rules.
+    """Re-categorise all non-manual real-flow transactions from label_rules (transfers carry no category).
 
     Patterns are plain substrings matched case-sensitively against libelle
     (instr mirrors str.contains(regex=False)). The rules of an account come first and only touch its
@@ -57,8 +57,8 @@ def apply_rules_in(conn: sqlite3.Connection) -> None:
     for rule_id, category_id, pattern, account_id in rules:
         conn.execute(
             "UPDATE transactions SET category_id = ?, rule_id = ? "
-            "WHERE category_manual = 0 AND category_id IS NULL AND instr(libelle, ?) > 0 "
-            "AND (? IS NULL OR account_id = ?)",
+            f"WHERE category_manual = 0 AND {real_flow_clause()} AND category_id IS NULL "
+            "AND instr(libelle, ?) > 0 AND (? IS NULL OR account_id = ?)",
             (category_id, rule_id, pattern, account_id, account_id),
         )
     conflicted = list(find_conflicts(conn))
@@ -97,7 +97,7 @@ def _node(category_id: int | None, name: str) -> dict[str, Any]:
 
 
 def _synth_node(name: str) -> dict[str, Any]:
-    """A derived (non-category) tree node — épargne/désépargne. Marked so the frontend
+    """A derived (non-category) tree node - épargne/désépargne. Marked so the frontend
     renders it as a plain line (no transaction drill-down, unlike real category nodes)."""
     node = _node(None, name)
     node["synthetic"] = True
@@ -184,12 +184,12 @@ def category_tree(db_path: Path, month: str | None = None) -> dict[str, Any]:
     # Derived savings leaves. Money saved reads as an outflow (debit) under Épargne; money
     # withdrawn as an inflow (credit) under Déficit. Counted into the totals so the tree stays
     # exact. An account can show both leaves in the all-months view (saved some months, dipped
-    # others) — the per-month bucketing in _savings_net_cents keeps the two sides separate.
+    # others) - the per-month bucketing in _savings_net_cents keeps the two sides separate.
     synthetic_groups: dict[str, dict[str, Any]] = {}
 
     def _parent_for(name: str) -> dict[str, Any]:
         """The existing top-level category node named `name`, else a single synthetic group
-        appended to the root — so derived leaves share the real group when there is one."""
+        appended to the root - so derived leaves share the real group when there is one."""
         cid = next((c for c, n, parent in categories if parent is None and n == name), None)
         if cid is not None:
             return nodes[cid]
@@ -200,7 +200,7 @@ def category_tree(db_path: Path, month: str | None = None) -> dict[str, Any]:
         return synthetic_groups[name]
 
     def _drill(leaf: dict[str, Any], code: str, pattern: str | None) -> None:
-        # External accounts (kids) have no rows of their own — their deposits live on the
+        # External accounts (kids) have no rows of their own - their deposits live on the
         # checking account, found by libellé. Imported accounts drill down by account code.
         if pattern:
             leaf["libelle_match"] = pattern
@@ -248,7 +248,7 @@ def monthly_totals(db_path: Path) -> list[dict[str, Any]]:
 
     income/expenses use the same definition as income_and_expenses (income = Σ credits of
     kind='income', expenses = Σ debits of kind='expense'; transfers excluded). epargne/desepargne are the per-month savings nets
-    (see _savings_by_month), and reste = income − expenses − epargne + desepargne — the savings-inclusive leftover that
+    (see _savings_by_month), and reste = income − expenses − epargne + desepargne - the savings-inclusive leftover that
     matches the Dashboard 'reste' and the balance-tree total for that month."""
     query = (
         "SELECT budget_month, "
@@ -296,7 +296,7 @@ def budget_status(db_path: Path, month: str | None = None, n_months: int = 1) ->
     path below the group, kept in `leaves`); a group's target/actual is the sum of its targeted
     categories, and a targeted top-level category is a group of its own with no leaves. Groups and
     leaves are ordered by actual/target, overruns first. `untargeted` sums the kind='expense'
-    debits outside any targeted category (uncategorised included) — the spending no target
+    debits outside any targeted category (uncategorised included) - the spending no target
     covers."""
     with connect(db_path) as conn:
         categories = {
@@ -545,7 +545,7 @@ def category_averages(db_path: Path, n_months: int | None = None, month: str | N
 
 def transfers_summary(db_path: Path, month: str | None = None) -> dict[str, Any]:
     """Count and total (euros) of auto-paired internal transfers for the month. Single-legged
-    external-savings deposits (transfer_group_id IS NULL) are excluded — they aren't internal
+    external-savings deposits (transfer_group_id IS NULL) are excluded - they aren't internal
     movements between two of our accounts."""
     query = (
         "SELECT COUNT(*), COALESCE(SUM(debit_cents), 0) FROM transactions "
@@ -565,11 +565,11 @@ def _savings_net_cents(conn, month: str | None) -> list[tuple[str, str, str | No
     account. The net is computed per budget-month, then bucketed by sign: epargne_cents sums the
     months with a positive net (money saved), desepargne_cents sums |net| of the negative months
     (money dipped into). For a single `month` only one bucket is non-zero; for `month=None` an
-    account can have both (saved some months, withdrew others) — that is what makes the
+    account can have both (saved some months, withdrew others) - that is what makes the
     all-months view surface a désépargne it would otherwise net away.
 
     An imported account (deposit_pattern NULL, e.g. LIVRET): per-month net = Σcredit − Σdebit on
-    its own rows (any kind — a paired transfer leg, interest, …; credit in = saving). An external
+    its own rows (any kind - a paired transfer leg, interest, …; credit in = saving). An external
     account (deposit_pattern set, the kids' Livret A): per-month net = Σdebit − Σcredit of the
     checking-account rows whose libellé contains the pattern, any case (a debit out = a deposit to savings).
     Accounts with no movement are omitted."""

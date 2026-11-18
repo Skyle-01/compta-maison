@@ -201,16 +201,24 @@ class TestShadowed:
         _rule(db, cats["courses"], "LECLERC", "JOINT")
         assert _one(_issues(db, _debit("CARTE LECLERC", "JOINT")), glob, "shadowed")["count"] == 1
 
-    def test_several_overriding_rules_are_listed_and_transfers_count(self, db):
+    def test_several_overriding_rules_are_listed(self, db):
         cats = _categories(db)
         glob = _rule(db, cats["courses"], "LECLERC DRIVE")
         by_leclerc = _rule(db, cats["bar"], "LECLERC", "JOINT")
         by_drive = _rule(db, cats["energie"], "DRIVE", "JOINT")
         import_rows(db, _debit("CARTE LECLERC DRIVE", "JOINT"))
-        with connect(db) as conn:
-            conn.execute("UPDATE transactions SET kind = 'transfer'")
         shadowed = _one(_issues(db), glob, "shadowed")
         assert (shadowed["rule_ids"], shadowed["count"]) == ([by_leclerc, by_drive], 1)
+
+    def test_transfers_are_not_counted(self, db):
+        # apply_rules leaves a transfer without category, so no rule loses it to another.
+        cats = _categories(db)
+        glob = _rule(db, cats["courses"], "LECLERC")
+        _rule(db, cats["bar"], "LECLERC", "JOINT")
+        import_rows(db, _debit("CARTE LECLERC", "JOINT"))
+        with connect(db) as conn:
+            conn.execute("UPDATE transactions SET kind = 'transfer'")
+        assert _kinds(_issues(db), glob) == ["unused"]
 
     def test_manual_operations_are_not_lost(self, db):
         cats = _categories(db)

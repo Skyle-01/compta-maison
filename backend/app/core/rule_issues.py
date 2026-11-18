@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core.categorize import find_conflicts
-from app.db import connect
+from app.db import connect, real_flow_clause
 
 # Display order of the issues of one rule.
 KINDS = ("duplicate", "redundant", "conflict", "shadowed", "unused")
@@ -74,14 +74,14 @@ def _shadowed(
     conn: sqlite3.Connection, rules: dict[int, tuple[str, int, int, str | None]]
 ) -> dict[int, tuple[set[int], int]]:
     """{global rule id: (account rules overriding it, operations it loses)}: every non-manual
-    operation (transfers included, as apply_rules does) a global rule matches on an account where an
-    account rule matches too goes to the account rule."""
+    real-flow operation (as apply_rules) a global rule matches on an account where an account rule
+    matches too goes to the account rule."""
     matches: dict[int, list[int]] = defaultdict(list)
     for transaction_id, rule_id in conn.execute(
         "SELECT t.id, r.id FROM transactions t "
         "JOIN label_rules r ON instr(t.libelle, r.pattern) > 0 "
         "AND (r.account_id IS NULL OR r.account_id = t.account_id) "
-        "WHERE t.category_manual = 0"
+        f"WHERE t.category_manual = 0 AND {real_flow_clause('t.kind')}"
     ):
         matches[transaction_id].append(rule_id)
     overridden: dict[int, tuple[set[int], int]] = {}
