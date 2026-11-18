@@ -7,6 +7,7 @@ from app.core.config_export import export_config
 from app.core.parsing import parse_csv
 from app.db import connect, get_transfer_markers, import_transactions
 from app.main import create_app
+from scripts.import_csv import resolve_overrides
 from tests.api_helpers import (
     EXAMPLE_PROFILES,
     PROFILE_CSV,
@@ -302,6 +303,26 @@ class TestResetDb:
         reset_db, backups = self._isolate(tmp_path, monkeypatch)
         reset_db.reset(seeded_db, "live", None)
         assert not seeded_db.with_name(seeded_db.name + ".tmp").exists()
+
+
+def test_override_identity_fallback_matches_a_label_with_trailing_spaces(seeded_db):
+    # overrides.csv cells are stripped on load, the stored libellé keeps its trailing spaces.
+    rows = parse_csv(
+        b'"Date operation";"Date valeur";"Libelle";"Debit";"Credit"\n'
+        b'"05/06/2026";"05/06/2026";"CARTE BAR   ";"12,00";""\n'
+    )
+    rows[0]["account"] = "PERSO"
+    import_transactions(rows, seeded_db)
+    override = {
+        "import_hash": "not-in-the-db",
+        "account_id": "PERSO",
+        "date_operation": "2026-06-05",
+        "libelle": "CARTE BAR",
+        "debit_cents": "1200",
+        "credit_cents": "0",
+    }
+    with connect(seeded_db) as conn:
+        assert list(resolve_overrides(conn, [override])) == ["not-in-the-db"]
 
 
 class TestUploadMatchesRebuild:

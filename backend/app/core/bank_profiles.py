@@ -165,4 +165,5 @@ def load_bank_profiles(config_dir: Path) -> list[BankProfile]:
     path = config_dir / PROFILES_FILENAME
     if not path.exists():
         return [DEFAULT_PROFILE]
-    return [*parse_bank_profiles(path.read_text(encoding="utf-8")), DEFAULT_PROFILE]
+    # utf-8-sig: an editor that saves a BOM must not make tomllib reject the first line.
+    return [*parse_bank_profiles(path.read_text(encoding="utf-8-sig")), DEFAULT_PROFILE]

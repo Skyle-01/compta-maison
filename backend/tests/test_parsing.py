@@ -208,6 +208,10 @@ class TestStartDate:
         (tmp_path / "settings.toml").write_text("start_date = 2026-03-25\n", encoding="utf-8")
         assert load_start_date(tmp_path) == date(2026, 3, 25)
 
+    def test_reads_a_file_saved_with_a_bom(self, tmp_path):
+        (tmp_path / "settings.toml").write_text("start_date = 2026-03-25\n", encoding="utf-8-sig")
+        assert load_start_date(tmp_path) == date(2026, 3, 25)
+
     @pytest.mark.parametrize(
         ("text", "message"),
         [
@@ -251,6 +255,10 @@ class TestBankProfiles:
             _toml(**SIGNED) + _toml(**{**SIGNED, "name": "autre"}), encoding="utf-8"
         )
         assert [p.name for p in load_bank_profiles(tmp_path)] == ["signe", "autre", "default"]
+
+    def test_file_saved_with_a_bom_is_read(self, tmp_path):
+        (tmp_path / "bank_profiles.toml").write_text(_toml(**SIGNED), encoding="utf-8-sig")
+        assert [p.name for p in load_bank_profiles(tmp_path)] == ["signe", "default"]
 
     def test_example_file_in_data_is_valid(self):
         profiles = load_bank_profiles(EXAMPLE_DIR)

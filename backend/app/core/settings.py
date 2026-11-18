@@ -23,7 +23,7 @@ def load_start_date(config_dir: Path) -> date | None:
     if not path.exists():
         return None
     try:
-        settings = tomllib.loads(path.read_text(encoding="utf-8"))
+        settings = tomllib.loads(path.read_text(encoding="utf-8-sig"))  # a BOM must not break line 1
     except tomllib.TOMLDecodeError as exc:
         raise SettingsError(f"TOML illisible : {exc}") from exc
     value = settings.get("start_date")

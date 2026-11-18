@@ -229,7 +229,8 @@ def resolve_overrides(conn: sqlite3.Connection, rows: list[dict]) -> dict[str, i
         if not (row.get("account_id") and row.get("date_operation") and row.get("debit_cents")):
             continue
         candidates = conn.execute(
-            "SELECT id FROM transactions WHERE account_id = ? AND date_operation = ? AND libelle = ? "
+            # trim: _read_csv strips the cells, the stored libellé keeps its trailing spaces
+            "SELECT id FROM transactions WHERE account_id = ? AND date_operation = ? AND trim(libelle) = ? "
             "AND debit_cents = ? AND credit_cents = ? ORDER BY id",
             (
                 row["account_id"],
