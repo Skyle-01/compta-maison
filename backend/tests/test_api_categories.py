@@ -342,6 +342,17 @@ class TestBudgetTargets:
         # Rounds to 0 cents: rejected rather than stored as a zero target.
         assert client.put(f"/api/categories/{bar}/target", json={"budget_target": 0.001}).status_code == 422
 
+    @pytest.mark.parametrize("amount", ["Infinity", "1e999", "1e300"])
+    def test_absurd_amount_is_a_422_not_a_crash(self, seeded_db, client, amount):
+        bar = _category_id(client, "bar")
+        resp = client.put(
+            f"/api/categories/{bar}/target",
+            content=f'{{"budget_target": {amount}}}',
+            headers={"Content-Type": "application/json"},
+        )
+        assert resp.status_code == 422
+        assert "inférieure ou égale à 1000000000" in resp.json()["detail"][0]["msg"]
+
     def test_one_target_per_branch(self, seeded_db, client):
         variable, sortie, bar = (_category_id(client, n) for n in ("variable", "sortie", "bar"))
         assert (
@@ -359,6 +370,21 @@ class TestBudgetTargets:
         assert client.put(f"/api/categories/{bar}/target", json={"budget_target": None}).status_code == 200
         client.put(f"/api/categories/{sortie}/target", json={"budget_target": None})
         assert client.put(f"/api/categories/{bar}/target", json={"budget_target": 10}).status_code == 200
+
+    def test_refund_in_the_month_still_filling_does_not_make_a_revenue(self, seeded_db, client):
+        # The income check reads the complete months only: June (the latest) is still filling.
+        import_rows(
+            seeded_db,
+            ("2026-05-05", "2026-05-05", "VIR EMPLOYEUR", 0, 2000, "PERSO"),
+            ("2026-05-10", "2026-05-10", "CARTE SUPERMARCHE", 50, 0, "PERSO"),
+            ("2026-06-05", "2026-06-05", "VIR EMPLOYEUR", 0, 2000, "PERSO"),
+            ("2026-06-10", "2026-06-10", "REMBOURSEMENT SUPERMARCHE", 0, 200, "PERSO"),
+        )
+        apply_rules(seeded_db)
+        resp = client.put(
+            f"/api/categories/{_category_id(client, 'courses')}/target", json={"budget_target": 100}
+        )
+        assert resp.status_code == 200
 
     def test_targets_cap_spending_only(self, seeded_db, client):
         import_rows(

@@ -73,7 +73,7 @@ _MESSAGES = {
 def _format(value: Any) -> str:
     """A constraint as the UI writes it: 0.0 -> '0', 0.5 -> '0,5'; "'a', 'b' or 'c'" -> '… ou …'."""
     if isinstance(value, float):
-        return f"{value:g}".replace(".", ",")
+        return f"{value:.12g}".replace(".", ",")  # not :g, which writes 1000000000.0 as 1e+09
     return str(value).replace(" or ", " ou ")
 
 
@@ -95,8 +95,12 @@ def french_message(error: dict[str, Any]) -> str:
 
 
 async def french_validation_errors(request: Request, exc: RequestValidationError) -> JSONResponse:
-    """FastAPI's 422 response, same shape, with each error's `msg` in French."""
-    errors = [{**error, "msg": french_message(error)} for error in exc.errors()]
+    """FastAPI's 422 response with each error's `msg` in French. The `input` echo is dropped: nobody
+    reads it, and an infinite number in it cannot be encoded as JSON (the 422 would turn into a 500)."""
+    errors = [
+        {key: value for key, value in error.items() if key != "input"} | {"msg": french_message(error)}
+        for error in exc.errors()
+    ]
     translated = RequestValidationError(errors, body=exc.body, endpoint_ctx=exc.endpoint_ctx)
     return await request_validation_exception_handler(request, translated)
 

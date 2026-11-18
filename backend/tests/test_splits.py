@@ -1,5 +1,6 @@
 """An operation split across two categories (the 2nd part in transaction_splits)."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.categorize import budget_status, category_tree
@@ -79,6 +80,14 @@ def test_split_refusals(seeded_db, client):
     refused(tx["id"], split_category_id=bar, split_amount=0)
     refused(tx["id"], split_category_id=bar, split_amount=63.82)
     refused(tx["id"], split_category_id=bar)  # no amount
+    refused(tx["id"], split_category_id=bar, split_amount=1e300)
+    # json= refuses to dump Infinity: send the raw body, as a client that accepts the token would.
+    infinite = client.patch(
+        f"/api/transactions/{tx['id']}",
+        content=f'{{"split_category_id": {bar}, "split_amount": Infinity}}',
+        headers={"Content-Type": "application/json"},
+    )
+    assert infinite.status_code == 422
     assert _tx(client, "CARTE SUPERMARCHE")["split_category_id"] is None
 
     pair = client.put(f"/api/transactions/{tx['id']}/transfer", json={"mode": "transfer"})
@@ -179,6 +188,29 @@ def test_subdividing_a_leaf_moves_its_2nd_parts_down(seeded_db, client):
 
     row = _tx(client, "CARTE SUPERMARCHE")
     assert row["split_category_id"] == child["id"]
+
+
+@pytest.mark.parametrize(
+    "bad_part",
+    ["variable / courses;2000", "variable / sortie / bar;999999", "variable / sortie / bar;0"],
+    ids=["same category", "amount over the operation", "zero amount"],
+)
+def test_bad_split_override_leaves_the_operation_whole(seeded_db, client, tmp_path, bad_part):
+    _upload(client)
+    _split(client, "CARTE SUPERMARCHE", "bar", 20)
+    cfg = _export(seeded_db, tmp_path)
+    overrides = cfg / "overrides.csv"
+    overrides.write_text(
+        overrides.read_text(encoding="utf-8-sig").replace("variable / sortie / bar;2000", bad_part),
+        encoding="utf-8-sig",
+    )
+
+    fresh = make_db(tmp_path / "fresh.db")
+    with TestClient(create_app(fresh)) as fresh_client:
+        _upload(fresh_client)
+        import_csv(cfg / "categories.csv", cfg / "rules.csv", fresh, overrides)
+        row = _tx(fresh_client, "CARTE SUPERMARCHE")
+    assert row["category"] == "courses" and row["split_category_id"] is None
 
 
 def test_moving_a_split_row_puts_it_whole_in_the_target(seeded_db, client):

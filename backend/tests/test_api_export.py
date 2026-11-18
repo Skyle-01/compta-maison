@@ -27,3 +27,7 @@ class TestExport:
         lines = resp.content.decode("utf-8-sig").splitlines()
         assert [line.split(";")[4] for line in lines[1:]] == ["MYSTERY SHOP"]
         assert len(client.get("/api/transactions/export", params={"month": "2026-07"}).text.splitlines()) == 1
+
+    def test_month_must_be_yyyy_mm(self, seeded_db, client):
+        # The month goes into the download file name: an arbitrary text must not reach the header.
+        assert client.get("/api/transactions/export", params={"month": "€"}).status_code == 422

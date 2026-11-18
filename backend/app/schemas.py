@@ -150,7 +150,7 @@ class TransactionPatch(BaseModel):
     # Split: a leaf category + the amount (euros) of the 2nd part, the 1st part keeping the rest.
     # split_category_id null removes the split; sending category_id also drops any existing split.
     split_category_id: int | None = None
-    split_amount: float | None = None
+    split_amount: float | None = Field(default=None, allow_inf_nan=False)
 
 
 class TransactionsBulkPatch(BaseModel):
@@ -232,7 +232,10 @@ class CategoryMoveIn(BaseModel):
 
 
 class CategoryTargetIn(BaseModel):
-    budget_target: float | None = Field(gt=0, description="Monthly spending cap in euros; null clears it")
+    # le: a huge amount (or Infinity) would overflow the cents conversion and SQLite's integer.
+    budget_target: float | None = Field(
+        gt=0, le=1_000_000_000, description="Monthly spending cap in euros; null clears it"
+    )
 
 
 class Account(BaseModel):

@@ -38,13 +38,12 @@ def _to_model(row: tuple) -> RuleOut:
     )
 
 
-def _get_one(db_path: Path, rule_id: int, with_conflicts: bool = False) -> RuleOut:
+def _get_one(db_path: Path, rule_id: int) -> RuleOut:
     with connect(db_path) as conn:
         row = conn.execute(f"{_SELECT_WITH_COUNTS} WHERE r.id = ? GROUP BY r.id", (rule_id,)).fetchone()
     rule = _to_model(row)
-    if with_conflicts:
-        _, overlaps = rule_preview(db_path, rule.pattern, rule.category_id, rule_id, rule.account_id)
-        rule.conflicts = [RuleConflict(**vars(o)) for o in overlaps]
+    _, overlaps = rule_preview(db_path, rule.pattern, rule.category_id, rule_id, rule.account_id)
+    rule.conflicts = [RuleConflict(**vars(o)) for o in overlaps]
     return rule
 
 
@@ -118,7 +117,7 @@ def create_rule(rule: RuleIn, db_path: DbPath) -> RuleOut:
     except sqlite3.IntegrityError as exc:
         raise HTTPException(422, detail=[f"Catégorie {rule.category_id} introuvable"]) from exc
     _refresh(db_path)
-    return _get_one(db_path, rule_id, with_conflicts=True)
+    return _get_one(db_path, rule_id)
 
 
 @router.put("/{rule_id}")
@@ -144,7 +143,7 @@ def update_rule(rule_id: int, rule: RuleIn, db_path: DbPath) -> RuleOut:
     except sqlite3.IntegrityError as exc:
         raise HTTPException(422, detail=[f"Catégorie {rule.category_id} introuvable"]) from exc
     _refresh(db_path)
-    return _get_one(db_path, rule_id, with_conflicts=True)
+    return _get_one(db_path, rule_id)
 
 
 @router.delete("/{rule_id}", status_code=204)

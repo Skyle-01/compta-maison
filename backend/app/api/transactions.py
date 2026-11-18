@@ -250,7 +250,7 @@ def _french_amount(cents: int) -> str:
 @router.get("/export")
 def export_transactions(
     db_path: DbPath,
-    month: str | None = None,
+    month: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$")] = None,  # also named in the file name
     account: AccountFilter = None,
     category_id: int | None = None,
     libelle_contains: str | None = None,
@@ -408,7 +408,7 @@ def patch_transaction(
     db_path: DbPath,
 ) -> Transaction:
     # Only the fields the caller actually sent are applied (model_fields_set distinguishes an omitted
-    # field from one explicitly set to null) — so a caller can set the category, the note, or both.
+    # field from one explicitly set to null) - so a caller can set the category, the note, or both.
     fields = patch.model_fields_set
     with connect(db_path) as conn:
         if conn.execute("SELECT 1 FROM transactions WHERE id = ?", (transaction_id,)).fetchone() is None:
