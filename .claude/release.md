@@ -38,7 +38,7 @@ Project release doc: none
 
 ## Tag
 
-- Format: vX.Y.Z, annotated (proposed 2026-11-18; no tag exists yet, TODO: ask the user)
+- Format: vX.Y.Z, annotated (decided: 2026-11-19, v0.2.0 is the first tag; 0.1.0 was never tagged)
 - Message: "compta-maison X.Y.Z"
 - Placed on: the release commit
 
