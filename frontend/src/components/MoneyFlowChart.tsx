@@ -2,7 +2,7 @@
 
 import { type MouseEvent, useEffect, useMemo, useState } from "react";
 import { formatEuro } from "@/lib/api";
-import { busiestColumn, flowLayout, type PlacedLink, type PlacedNode } from "@/lib/flowLayout";
+import { busiestColumn, flowLayout, linkPath, type PlacedLink, type PlacedNode } from "@/lib/flowLayout";
 import type { FlowData, FlowRole } from "@/lib/moneyFlow";
 
 // Sankey node colour per role (the graph comes from lib/moneyFlow.ts, its layout from lib/flowLayout.ts).
@@ -73,11 +73,9 @@ function FlowNode({ node, onHover, onLeave }: { node: PlacedNode } & FlowHover) 
 /** Sankey link: a cubic band, tinted by what the flow carries (income green, expenses red,
  *  épargne violet, reste teal) so a flow can be followed from Budget to its leaf. */
 function FlowLinkPath({ link, label, onHover, onLeave }: { link: PlacedLink; label: string } & FlowHover) {
-  const { sourceX, sourceY, targetX, targetY } = link;
-  const midX = (sourceX + targetX) / 2;
   return (
     <path
-      d={`M${sourceX},${sourceY} C${midX},${sourceY} ${midX},${targetY} ${targetX},${targetY}`}
+      d={linkPath(link)}
       fill="none"
       stroke={ROLE_COLORS[link.role]}
       strokeOpacity={0.2}

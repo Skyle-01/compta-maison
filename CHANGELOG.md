@@ -4,6 +4,10 @@ Tous les changements notables de compta-maison sont notés ici. Le format suit [
 
 ## [Non publié]
 
+### Modifié
+
+- Graphique des flux : les bandes d'une catégorie sans sous-catégorie, ainsi que celles vers « Épargne » et « Reste », passent à côté des sous-catégories au lieu de les traverser, ce qui réduit les croisements.
+
 ## [0.2.0] - 2026-11-18
 
 ### Corrigé

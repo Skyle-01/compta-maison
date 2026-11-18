@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { busiestColumn, flowColumns, flowLayout } from "./flowLayout";
+import { busiestColumn, flowColumns, flowLayout, linkPath } from "./flowLayout";
 import type { FlowData } from "./moneyFlow";
 
 // Salaire → Budget → Fixe → {Loyer, EDF}, plus Budget → Reste: four columns, the last one holding
@@ -38,12 +38,23 @@ describe("flowLayout", () => {
     // The last column binds the scale: (200 - 2 gaps × 20) / 1000 = 0.16 px per euro.
     expect(byName("Loyer").y).toBeCloseTo(0);
     expect(byName("Reste").y + byName("Reste").height).toBeCloseTo(200);
-    for (const name of ["Salaire", "Budget", "Fixe"]) {
+    for (const name of ["Salaire", "Budget"]) {
       const n = byName(name);
       expect(n.y).toBeCloseTo(200 - (n.y + n.height)); // same gap above and below
     }
     expect(byName("Budget").height).toBeCloseTo(160);
     expect(byName("Fixe").height).toBeCloseTo(96);
+  });
+
+  it("reserves room in a skipped column, under the nodes that sit there", () => {
+    // Column 2 holds Fixe (96 px), a gap and the room of the Budget → Reste band (64 px): 180 px, centred.
+    const toReste = links[4];
+    expect(byName("Fixe").y).toBeCloseTo(10);
+    expect(toReste.via).toHaveLength(1);
+    expect(toReste.via[0].y - toReste.width / 2).toBeCloseTo(byName("Fixe").y + byName("Fixe").height + 20);
+    expect(toReste.via[0].enterX).toBe(200);
+    expect(toReste.via[0].exitX).toBe(210);
+    expect(links[0].via).toEqual([]);
   });
 
   it("keeps each column in array order and spreads the columns across the width", () => {
@@ -67,6 +78,45 @@ describe("flowLayout", () => {
     expect(toReste.sourceX).toBe(budget.x + budget.width);
     expect(toReste.targetX).toBe(byName("Reste").x);
     expect(toReste.targetY).toBeCloseTo(byName("Reste").y + byName("Reste").height / 2);
+  });
+
+  it("lines up a group's own leaf below its sub-groups instead of crossing them", () => {
+    // G1 has a sub-group (Sub → Leaf) and a leaf of its own (Direct) that skips Sub's column; so does G2's.
+    const flow: FlowData = {
+      nodes: [
+        { name: "Salaire", role: "income" },
+        { name: "Budget", role: "budget" },
+        { name: "G1", role: "expense" },
+        { name: "G2", role: "expense" },
+        { name: "Sub", role: "expense" },
+        { name: "Leaf", role: "expense" },
+        { name: "Direct", role: "expense" },
+        { name: "Other", role: "expense" },
+      ],
+      links: [
+        { source: 0, target: 1, value: 1000, role: "income" },
+        { source: 1, target: 2, value: 600, role: "expense" },
+        { source: 1, target: 3, value: 400, role: "expense" },
+        { source: 2, target: 4, value: 200, role: "expense" },
+        { source: 2, target: 6, value: 400, role: "expense" },
+        { source: 3, target: 7, value: 400, role: "expense" },
+        { source: 4, target: 5, value: 200, role: "expense" },
+      ],
+    };
+    const placed = flowLayout(flow, OPTIONS);
+    const node = (name: string) => placed.nodes.find((n) => n.name === name)!;
+    const [toDirect, toOther] = [placed.links[4], placed.links[5]];
+    // Column 3 reads Sub, then G1's skipping band, then G2's: none overlaps Sub or another.
+    const subBottom = node("Sub").y + node("Sub").height;
+    expect(toDirect.via[0].y - toDirect.width / 2).toBeGreaterThan(subBottom);
+    expect(toOther.via[0].y - toOther.width / 2).toBeGreaterThan(toDirect.via[0].y + toDirect.width / 2 - 0.001);
+    expect(node("Leaf").y).toBeLessThan(node("Direct").y);
+    expect(node("Direct").y).toBeLessThan(node("Other").y);
+  });
+
+  it("draws a link as one curve, plus a straight run across each skipped column", () => {
+    expect(linkPath(links[0])).toMatch(/^M[\d.]+,[\d.]+ C[^L]+$/);
+    expect(linkPath(links[4])).toMatch(/^M[\d.]+,[\d.]+ C[^L]+ L[\d.]+,[\d.]+ C[^L]+$/);
   });
 
   it("draws nothing tall for a graph without links", () => {
