@@ -49,7 +49,7 @@ def get_dashboard(db_path: DbPath, month: str | None = None) -> Dashboard:
     income, expenses = income_and_expenses(db_path, period)
 
     # Savings are derived in the tree: money set aside is a debit leaf under 'Épargne', money pulled
-    # from reserves a credit leaf under 'Déficit'. Sum only those derived leaves — not the whole
+    # from reserves a credit leaf under 'Déficit'. Sum only those derived leaves - not the whole
     # top-level nodes, whose real categorised rows are already in income/expenses and would
     # otherwise be counted twice. One source for the cards, hero summary, and Sankey.
     leaves = _savings_leaves(tree)

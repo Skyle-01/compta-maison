@@ -5,7 +5,7 @@ export const AVERAGE_PERIODS: { value: AveragePeriod; label: string }[] = [
   { value: "3", label: "3 derniers mois" },
   { value: "6", label: "6 derniers mois" },
   { value: "12", label: "12 derniers mois" },
-  { value: "all", label: "Tout l’historique" },
+  { value: "all", label: "Tout l'historique" },
 ];
 
 export type GapTone = "good" | "bad" | "flat";

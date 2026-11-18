@@ -78,7 +78,7 @@ describe("errorMessage", () => {
 
 describe("statusMessage", () => {
   it("replaces the English status text, pointing at the backend for a server error", () => {
-    expect(statusMessage(500)).toBe("Erreur 500 du serveur — le backend est-il démarré ?");
+    expect(statusMessage(500)).toBe("Erreur 500 du serveur - le backend est-il démarré ?");
     expect(statusMessage(404)).toBe("La requête a échoué (erreur 404)");
   });
 });

@@ -12,7 +12,7 @@ load a taxonomy (categories, rules, and manual overrides) from one source:
                      config/ of the data folder when it holds a categories.csv), falling back to the fictional
                      example in data/. First-time bootstrap, or reset to your reference setup.
   --source backup    rebuild from a backups/<ts>/ snapshot (latest, or --from DIR). Disaster
-                     recovery when the DB is lost — does not need a live DB.
+                     recovery when the DB is lost - does not need a live DB.
 
 Transactions always come from inputs/*.csv (the durable bank-statement archive). The taxonomy
 snapshot under backups/ is therefore taxonomy-only: a full restore point = the latest
@@ -62,7 +62,7 @@ def _defaults_dir() -> Path:
 
 
 def _load_profiles() -> list[BankProfile]:
-    """Bank profiles from the config dir — the same ones the server uses, whatever --source is,
+    """Bank profiles from the config dir - the same ones the server uses, whatever --source is,
     so an upload and a rebuild parse a statement (and hash its rows) identically."""
     try:
         return load_bank_profiles(CONFIG_DIR)

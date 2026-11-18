@@ -511,7 +511,7 @@ function TransferMarkersSection() {
           Enregistrer
         </button>
         {isDefault && <span className="text-xs text-zinc-500">(par défaut)</span>}
-        {saved && <span className="text-xs text-zinc-500">Enregistré — virements recalculés.</span>}
+        {saved && <span className="text-xs text-zinc-500">Enregistré - virements recalculés.</span>}
       </div>
     </section>
   );

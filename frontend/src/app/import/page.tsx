@@ -199,7 +199,7 @@ export default function ImportPage() {
               <p>
                 <strong>{result.rows_new}</strong> nouvelle(s) opération(s) importée(s) sur{" "}
                 {result.rows_total} dans <strong>{result.account}</strong>
-                {result.rows_new === 0 && result.rows_total > 0 && " (toutes en double — déjà importées)"}.
+                {result.rows_new === 0 && result.rows_total > 0 && " (toutes en double - déjà importées)"}.
               </p>
               {result.gap_warning && <p className="text-amber-800">{result.gap_warning}</p>}
               {result.start_warning && <p className="text-amber-800">{result.start_warning}</p>}
@@ -225,7 +225,7 @@ export default function ImportPage() {
               {Object.entries(result.balance_warnings).map(([month, diff]) => (
                 <p key={month} className="text-amber-800">
                   {frenchMonth(month)} : les opérations sans catégorie ne s’équilibrent pas (
-                  {formatEuro(diff)} d’écart) — ajoutez des règles ou vérifiez les transactions.
+                  {formatEuro(diff)} d’écart) - ajoutez des règles ou vérifiez les transactions.
                 </p>
               ))}
             </div>

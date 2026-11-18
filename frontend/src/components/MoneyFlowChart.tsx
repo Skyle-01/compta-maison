@@ -7,11 +7,11 @@ import type { FlowData, FlowRole } from "@/lib/moneyFlow";
 
 // Sankey node colour per role (the graph comes from lib/moneyFlow.ts, its layout from lib/flowLayout.ts).
 const ROLE_COLORS: Record<FlowRole, string> = {
-  income: "#15803d", // green — money coming in
-  budget: "#0284c7", // sky — the central pool
-  savings: "#7c3aed", // violet — épargne set aside
-  expense: "#dc2626", // red — money going out
-  net: "#0d9488", // teal — the balancing surplus / deficit
+  income: "#15803d", // green - money coming in
+  budget: "#0284c7", // sky - the central pool
+  savings: "#7c3aed", // violet - épargne set aside
+  expense: "#dc2626", // red - money going out
+  net: "#0d9488", // teal - the balancing surplus / deficit
 };
 
 // Pointer handlers shared by the chart's nodes and links: show `text` in the tooltip, hide it.
@@ -31,7 +31,7 @@ const HALO = { stroke: "#ffffff", strokeWidth: 3, strokeLinejoin: "round", paint
  *  into the left gutter, terminal nodes (no outgoing links, in the last column) to the right;
  *  middle-column nodes label to the left of their bar over a white halo so the links passing
  *  through don't cover the text. A node tall enough for two lines shows name over amount; a short
- *  one gets a single line (name + amount at the edges, name only in the middle — the tooltip
+ *  one gets a single line (name + amount at the edges, name only in the middle - the tooltip
  *  still has the amount). */
 function FlowNode({ node, onHover, onLeave }: { node: PlacedNode } & FlowHover) {
   const { x, y, width, height } = node;

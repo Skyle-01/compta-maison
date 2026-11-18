@@ -22,7 +22,7 @@ export default function CategoryPicker({
   value,
   onChange,
   highlight = false,
-  placeholder = "— sans catégorie —",
+  placeholder = "- sans catégorie -",
 }: CategoryPickerProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -115,7 +115,7 @@ export default function CategoryPicker({
               onClick={() => choose(null)}
               className={entryClass(0, "text-zinc-600")}
             >
-              — sans catégorie —
+              - sans catégorie -
             </button>
           </li>
           {matches.map((c, i) => (

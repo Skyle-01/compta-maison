@@ -151,7 +151,7 @@ export default function TransactionsPage() {
 
       <div className="flex items-center justify-between text-sm text-zinc-500">
         <span>
-          {total} transaction(s){total > PAGE_SIZE && ` — affichage ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)}`}
+          {total} transaction(s){total > PAGE_SIZE && ` - affichage ${offset + 1}–${Math.min(offset + PAGE_SIZE, total)}`}
         </span>
         <div className="flex gap-2">
           <button

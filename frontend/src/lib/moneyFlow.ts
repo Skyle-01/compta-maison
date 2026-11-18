@@ -1,6 +1,6 @@
 import type { CategoryNode, Dashboard } from "./api";
 
-// One of the roles a Sankey node plays — drives its colour.
+// One of the roles a Sankey node plays - drives its colour.
 export type FlowRole = "income" | "budget" | "expense" | "savings" | "net";
 
 export interface FlowNodeDatum {
@@ -28,7 +28,7 @@ function topLevel(tree: CategoryNode, name: string): CategoryNode | undefined {
 }
 
 /** Build the money-flow Sankey, symmetric around a central Budget node: income sources fan into a
- *  Revenus hub (alongside uncategorised income and any désépargne) which feeds the Budget — or
+ *  Revenus hub (alongside uncategorised income and any désépargne) which feeds the Budget - or
  *  straight into the Budget when there is a single source and nothing else coming in; the
  *  Budget then fans out to expense groups → leaves, uncategorised spend, Épargne, and a balancing
  *  Net branch (a surplus flows out on the right; a deficit flows in on the left).

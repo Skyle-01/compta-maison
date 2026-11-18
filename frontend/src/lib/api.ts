@@ -451,12 +451,12 @@ export function errorMessage(e: unknown): string {
  *  stopped): its status text would be English. */
 export function statusMessage(status: number): string {
   return status >= 500
-    ? `Erreur ${status} du serveur — le backend est-il démarré ?`
+    ? `Erreur ${status} du serveur - le backend est-il démarré ?`
     : `La requête a échoué (erreur ${status})`;
 }
 
 /** fetch rejected: nothing answered (the browser's own message is English). */
-export const UNREACHABLE = "Serveur injoignable — l’application est-elle démarrée ?";
+export const UNREACHABLE = "Serveur injoignable - l'application est-elle démarrée ?";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -472,7 +472,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       const fromBody = errorDetails(body.detail);
       if (fromBody.length) details = fromBody;
     } catch {
-      // non-JSON error body — keep the status message
+      // non-JSON error body - keep the status message
     }
     throw new ApiError(res.status, details);
   }
@@ -725,7 +725,7 @@ export function frenchMonth(month: string): string {
   );
 }
 
-/** "2026-06" -> "juin" (French long month, no year) — for compact deltas. */
+/** "2026-06" -> "juin" (French long month, no year) - for compact deltas. */
 export function frenchMonthShort(month: string): string {
   const [year, m] = month.split("-").map(Number);
   if (!year || !m) return month;

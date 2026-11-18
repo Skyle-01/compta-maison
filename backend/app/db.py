@@ -89,7 +89,7 @@ def set_data_dir(text: str) -> Path:
 
 
 # Accounts are user data, not code: they are loaded from an `accounts.csv` (see
-# scripts/import_csv.py::import_accounts) by reset_db.py — from the private config dir, a
+# scripts/import_csv.py::import_accounts) by reset_db.py - from the private config dir, a
 # `backups/<ts>/` snapshot, or the fictional example in `data/`. init_db seeds none.
 
 SCHEMA = """
@@ -194,7 +194,7 @@ def to_cents(amount: float) -> int:
 
 
 def real_flow_clause(col: str = "kind") -> str:
-    """SQL predicate selecting only real flows (income/expense) — i.e. excluding ALL transfers:
+    """SQL predicate selecting only real flows (income/expense) - i.e. excluding ALL transfers:
     both paired internal transfers and single-legged external-savings deposits, which share
     kind='transfer'. Use transfer_group_id IS NOT NULL to single out *paired* internal pairs."""
     return f"{col} IN ('income', 'expense')"
@@ -236,7 +236,7 @@ def upsert_accounts(
     deposit_pattern is set only for *external* savings accounts that have no imported statement
     (e.g. a child's Livret A): their deposits are detected by this libellé substring on a
     checking account rather than by rows of their own. None for imported accounts.
-    aliases: (alias, code) — import strings (from filenames or manual entry) mapped to a code.
+    aliases: (alias, code) - import strings (from filenames or manual entry) mapped to a code.
     Upserts rather than replaces so transactions already pointing at an account stay valid."""
     conn.executemany(
         "INSERT INTO accounts (code, label, type, sort_order, deposit_pattern) "
@@ -372,10 +372,10 @@ def connect(db_path: Path) -> Iterator[sqlite3.Connection]:
 
 
 def init_db(db_path: Path) -> None:
-    """Create the schema if absent. Idempotent. Seeds no accounts (they're user data — see
+    """Create the schema if absent. Idempotent. Seeds no accounts (they're user data - see
     upsert_accounts; reset_db.py loads them from accounts.csv).
 
-    Early-dev: there is no migration ladder — the schema is a single version. If the
+    Early-dev: there is no migration ladder - the schema is a single version. If the
     shape changes, rebuild with scripts/reset_db.py (snapshots taxonomy+overrides first).
     """
     with connect(db_path) as conn:
@@ -394,7 +394,7 @@ def import_transactions(rows: list[dict], db_path: Path) -> int:
     Returns the number of newly inserted rows.
 
     A row is a duplicate when its import_hash exists, or when the resolved account already holds
-    as many identical operations (same date, libellé, amounts) as this one's occurrence — so the
+    as many identical operations (same date, libellé, amounts) as this one's occurrence - so the
     same statement imported under two raw account strings that map to one account (e.g. inferred
     'JOINT' from the filename, then typed 'Compte joint') isn't imported twice.
     """
@@ -446,5 +446,5 @@ def import_transactions(rows: list[dict], db_path: Path) -> int:
                 )
                 inserted += 1
             except sqlite3.IntegrityError:
-                pass  # duplicate — skip
+                pass  # duplicate - skip
     return inserted

@@ -361,7 +361,7 @@ def import_csv(
     n_transfer_legs = recompute_all(db_path)
     summary = f"Imported {n_cat} categories and {n_rules} rules into {db_path}"
     if overrides_csv:
-        summary += f"; restored {n_over} overrides ({n_skip} skipped — transaction not found)"
+        summary += f"; restored {n_over} overrides ({n_skip} skipped - transaction not found)"
         if n_pairs or n_unpaired:
             summary += f", {n_pairs} manual transfer pairs ({n_unpaired} with a missing leg)"
     print(summary + f"; {n_transfer_legs} transfer legs flagged")
