@@ -58,7 +58,10 @@ export function moneyFlow(data: Dashboard): FlowData {
   const parentOf = new Map<number, string>();
 
   const budget = add("Budget", "budget");
-  const SKIP = new Set(["Épargne", "Déficit", "uncategorised"]);
+  // Top-level nodes drawn elsewhere (own branch, or the gross Non classé bucket). Only the top
+  // level: a nested category may carry one of these names.
+  const SKIP = new Set(["Épargne", "uncategorised"]);
+  const groups = tree.children.filter((c) => !SKIP.has(c.name));
   const unc = topLevel(tree, "uncategorised");
   let incomeShown = 0;
   let expensesShown = 0;
@@ -66,17 +69,16 @@ export function moneyFlow(data: Dashboard): FlowData {
   // Income side: each net-credit category leaf fans into a Revenus hub, which feeds the budget.
   const incomeLeaves: { name: string; value: number }[] = [];
   const collectIncome = (node: CategoryNode) => {
-    if (node.synthetic || SKIP.has(node.name)) return;
+    if (node.synthetic) return;
     if (node.children.length === 0) {
       const net = node.credit - node.debit;
       if (net > EPS) incomeLeaves.push({ name: node.name, value: net });
     } else node.children.forEach(collectIncome);
   };
-  tree.children.forEach(collectIncome);
+  groups.forEach(collectIncome);
   incomeLeaves.sort((a, b) => b.value - a.value);
   const uncIncome = unc && unc.credit > EPS ? unc.credit : 0;
-  const deficit = topLevel(tree, "Déficit");
-  const desepargne = deficit ? deficit.credit : 0;
+  const desepargne = data.desepargne; // the derived savings leaves only, not a real Déficit category
   if (incomeLeaves.length === 1 && uncIncome === 0 && desepargne <= EPS) {
     // A lone source would draw three identical bars in a row (Salaire → Revenus → Budget).
     link(add(incomeLeaves[0].name, "income"), budget, incomeLeaves[0].value);
@@ -102,13 +104,13 @@ export function moneyFlow(data: Dashboard): FlowData {
   // Expense side: Budget → top-level group → leaves, recursing through any sub-groups so the
   // hierarchy is preserved. Group values are rolled up from the leaves' net debit (see above).
   const expenseValue = (node: CategoryNode): number => {
-    if (node.synthetic || SKIP.has(node.name)) return 0;
+    if (node.synthetic) return 0;
     if (node.children.length === 0) return Math.max(0, node.debit - node.credit);
     return node.children.reduce((sum, child) => sum + expenseValue(child), 0);
   };
   // Leaves smaller than this (within their group) collapse into one "Autres" node.
   const totalExpenses =
-    tree.children.reduce((sum, g) => sum + expenseValue(g), 0) + (unc ? Math.max(0, unc.debit) : 0);
+    groups.reduce((sum, g) => sum + expenseValue(g), 0) + (unc ? Math.max(0, unc.debit) : 0);
   const foldThreshold = totalExpenses * 0.025;
 
   const byValue = (children: CategoryNode[]) =>
@@ -140,7 +142,7 @@ export function moneyFlow(data: Dashboard): FlowData {
     }
   };
 
-  for (const group of byValue(tree.children)) {
+  for (const group of byValue(groups)) {
     const idx = add(group.node.name, "expense");
     link(budget, idx, group.value);
     expensesShown += group.value;

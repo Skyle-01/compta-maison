@@ -122,6 +122,29 @@ describe("moneyFlow", () => {
     expect(tail).toEqual(["Non classé", "Épargne", "Reste"]);
   });
 
+  it("keeps a nested category that carries a reserved name, so Reste still reconciles", () => {
+    const data = dashboard(2500);
+    data.by_category.children[0].children.push(node("Épargne", 0, 50)); // Fixe / Épargne, a real leaf
+    data.expenses += 50;
+    data.reste -= 50;
+    const { index, into, outOf } = flowOf(data);
+    expect(outOf(index("Fixe"))).toBeCloseTo(850);
+    expect(into(index("Reste"))).toBeCloseTo(data.reste);
+  });
+
+  it("draws the credits of a real Déficit category as income, not as désépargne", () => {
+    const data = dashboard(2500);
+    const loan = node("Emprunt", 1000, 0);
+    data.by_category.children.push(node("Déficit", 0, 0, [loan, { ...node("Livret A", 200, 0), synthetic: true }]));
+    data.income += 1000;
+    data.desepargne = 200; // the derived savings leaf only
+    data.reste = data.income - data.expenses - data.epargne + data.desepargne;
+    const { index, into, outOf } = flowOf(data);
+    expect(outOf(index("Désépargne"))).toBeCloseTo(200); // a source: what leaves it
+    expect(outOf(index("Emprunt"))).toBeCloseTo(1000);
+    expect(into(index("Reste"))).toBeCloseTo(data.reste);
+  });
+
   it("disambiguates a leaf name used under several groups", () => {
     const data = dashboard(4000);
     data.by_category.children.push(
