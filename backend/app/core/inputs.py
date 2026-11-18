@@ -23,14 +23,15 @@ from app.db import (
 def archive_filename(filename: str, account: str, profiles: Sequence[BankProfile], today: date) -> str | None:
     """The name to archive an upload under: its own when the filename already yields `account`,
     else `RELEVE_<account>_<today>_<filename>` (the default pattern). None when no name does,
-    e.g. an account string with an underscore (inference turns `_` into spaces)."""
+    e.g. an account string with an underscore (inference turns `_` into spaces), or one with a
+    path separator (the name would leave `inputs/`)."""
     name = Path(filename.replace("\\", "/")).name or "releve.csv"
     if not name.lower().endswith(".csv"):
         name += ".csv"  # reset_db.py only reads *.csv
     if infer_account(name, profiles) == account:
         return name
     name = f"RELEVE_{account.replace(' ', '_')}_{today:%Y_%m_%d}_{name}"
-    return name if infer_account(name, profiles) == account else None
+    return name if Path(name).name == name and infer_account(name, profiles) == account else None
 
 
 def archive_statement(

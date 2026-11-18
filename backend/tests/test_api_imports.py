@@ -50,6 +50,13 @@ class TestImports:
         with connect(seeded_db) as conn:
             assert conn.execute("SELECT COUNT(*) FROM transactions").fetchone()[0] == 0
 
+    def test_account_with_a_path_separator_is_not_archived_outside_inputs(self, seeded_db, client, tmp_path):
+        # The account string is part of the archive name: "../" would write above inputs/.
+        resp = _upload(client, filename="x.csv", account="../x JOINT")
+        assert resp.status_code == 201, resp.text
+        assert resp.json()["archived_as"] is None
+        assert not list(tmp_path.rglob("*x_JOINT*.csv"))
+
     def test_missing_account_rejected(self, client):
         resp = client.post(
             "/api/imports",
