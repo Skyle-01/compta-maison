@@ -58,6 +58,16 @@ class TestCategories:
         items = client.get("/api/transactions", params={"month": "2026-06"}).json()["items"]
         assert next(t for t in items if "SUPERMARCHE" in t["libelle"])["category"] == "bio"
 
+    def test_name_cannot_hold_the_path_separator(self, seeded_db, client):
+        # The saved config writes a category as its ` / `-joined path: such a name would be split on reload.
+        resp = client.post("/api/categories", json={"name": "Loyer / charges"})
+        assert resp.status_code == 422
+        assert resp.json()["detail"][0]["msg"] == "Nom : ne peut pas contenir « / » entre deux espaces"
+
+    def test_top_level_names_are_unique(self, seeded_db, client):
+        assert client.post("/api/categories", json={"name": "Revenus"}).status_code == 201
+        assert client.post("/api/categories", json={"name": "Revenus"}).status_code == 409
+
     def test_delete_category_with_children_blocked(self, seeded_db, client):
         resp = client.delete(f"/api/categories/{_category_id(client, 'sortie')}")
         assert resp.status_code == 409

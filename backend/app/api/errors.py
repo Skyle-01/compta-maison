@@ -67,6 +67,7 @@ _MESSAGES = {
     "dict_type": "un objet JSON est attendu",
     "model_attributes_type": "un objet JSON est attendu",
     "json_invalid": "requête illisible (JSON invalide)",
+    "value_error": "{error}",  # a validator of schemas.py, which words its message in French
 }
 
 

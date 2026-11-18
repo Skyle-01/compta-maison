@@ -115,6 +115,8 @@ CREATE TABLE IF NOT EXISTS categories (
     budget_target_cents INTEGER,               /* monthly spending cap (one per branch); NULL = none */
     UNIQUE (parent_id, name)
 );
+/* NULLs are distinct in a UNIQUE constraint: top-level names need an index of their own */
+CREATE UNIQUE INDEX IF NOT EXISTS idx_categories_top_level_name ON categories(name) WHERE parent_id IS NULL;
 
 CREATE TABLE IF NOT EXISTS label_rules (
     id               INTEGER PRIMARY KEY,

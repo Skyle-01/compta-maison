@@ -1,8 +1,9 @@
 from datetime import date
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from app.core.config_export import PATH_SEP
 from app.core.transfers import TransferMode
 
 
@@ -150,7 +151,8 @@ class TransactionPatch(BaseModel):
     # Split: a leaf category + the amount (euros) of the 2nd part, the 1st part keeping the rest.
     # split_category_id null removes the split; sending category_id also drops any existing split.
     split_category_id: int | None = None
-    split_amount: float | None = Field(default=None, allow_inf_nan=False)
+    # le: a huge amount would overflow the cents conversion (a 500 instead of a 422).
+    split_amount: float | None = Field(default=None, allow_inf_nan=False, le=1_000_000_000)
 
 
 class TransactionsBulkPatch(BaseModel):
@@ -211,6 +213,14 @@ class TransferMarkersOut(TransferMarkers):
 class CategoryIn(BaseModel):
     name: str = Field(min_length=1)
     parent_id: int | None = Field(default=None, description="null creates a top-level group")
+
+    @field_validator("name")
+    @classmethod
+    def no_path_separator(cls, name: str) -> str:
+        # The config CSVs write a category as its joined path and load it node by node.
+        if PATH_SEP in name:
+            raise ValueError(f"ne peut pas contenir « {PATH_SEP.strip()} » entre deux espaces")
+        return name
 
 
 class CategoryOut(BaseModel):

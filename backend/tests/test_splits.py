@@ -81,6 +81,7 @@ def test_split_refusals(seeded_db, client):
     refused(tx["id"], split_category_id=bar, split_amount=63.82)
     refused(tx["id"], split_category_id=bar)  # no amount
     refused(tx["id"], split_category_id=bar, split_amount=1e300)
+    refused(tx["id"], split_category_id=bar, split_amount=1e307)  # x 100 overflows to infinity
     # json= refuses to dump Infinity: send the raw body, as a client that accepts the token would.
     infinite = client.patch(
         f"/api/transactions/{tx['id']}",
