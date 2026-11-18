@@ -162,7 +162,7 @@ export default function TriagePage() {
     const [p, categoryId, accountId] = previewQuery.split("\u0000");
     const timer = setTimeout(() => {
       api
-        .previewRule(p, categoryId ? Number(categoryId) : null, undefined, accountId || null)
+        .previewRule(p, categoryId ? Number(categoryId) : null, accountId || null)
         .then((result) => setPreview({ query: previewQuery, result }))
         .catch(() => setPreview(null));
     }, 250);

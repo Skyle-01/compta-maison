@@ -34,7 +34,7 @@ class Leg(NamedTuple):
     cents: int
     day: int  # date.toordinal() of date_operation
     libelle: str
-    refs: frozenset[str] = frozenset()  # the other accounts the libellé names (label or alias)
+    refs: frozenset[str]  # the other accounts the libellé names (label or alias)
 
 
 def account_refs(libelle: str, own_account: str, names: Mapping[str, Collection[str]]) -> frozenset[str]:
@@ -121,9 +121,7 @@ def _choice(
     return min(best, key=lambda other: (abs(other.day - leg.day), other.day, other.id))
 
 
-def pair_legs(
-    debits: Sequence[Leg], credits: Sequence[Leg], window_days: int = TRANSFER_WINDOW_DAYS
-) -> list[tuple[int, int]]:
+def pair_legs(debits: Sequence[Leg], credits: Sequence[Leg]) -> list[tuple[int, int]]:
     """Pair each debit with a credit of the same amount on another account within the window, only
     when the choice is unambiguous. A debit and a credit are paired when each is the other's pick
     (see _choice: best `agreement`, then closest date); rounds repeat until no new pair forms, so
@@ -146,8 +144,8 @@ def pair_legs(
         if bucket is None:
             continue
         days, legs = bucket
-        lo = bisect_left(days, debit.day - window_days)
-        hi = bisect_right(days, debit.day + window_days)
+        lo = bisect_left(days, debit.day - TRANSFER_WINDOW_DAYS)
+        hi = bisect_right(days, debit.day + TRANSFER_WINDOW_DAYS)
         for credit in legs[lo:hi]:
             if credit.account_id == debit.account_id:
                 continue

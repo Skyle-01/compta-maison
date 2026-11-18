@@ -639,17 +639,10 @@ export const api = {
   recurrences: (account: string | null): Promise<Recurrences> =>
     request(`/api/recurrences${account ? `?account=${encodeURIComponent(account)}` : ""}`),
   /** What a rule about to be saved would classify, and the rules it would conflict with
-   *  (`ruleId`: the rule being edited, left out of the comparison; `accountId`: the account it is
-   *  limited to, none = all accounts). */
-  previewRule(
-    pattern: string,
-    categoryId: number | null,
-    ruleId?: number,
-    accountId?: string | null,
-  ): Promise<RulePreview> {
+   *  (`accountId`: the account it is limited to, none = all accounts). */
+  previewRule(pattern: string, categoryId: number | null, accountId?: string | null): Promise<RulePreview> {
     const search = new URLSearchParams({ pattern });
     if (categoryId != null) search.set("category_id", String(categoryId));
-    if (ruleId != null) search.set("rule_id", String(ruleId));
     if (accountId) search.set("account_id", accountId);
     return request(`/api/rules/preview?${search}`);
   },
