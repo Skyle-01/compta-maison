@@ -82,6 +82,24 @@ class TestCategories:
         uncategorized = client.get("/api/transactions", params={"uncategorized": True}).json()
         assert any("SUPERMARCHE" in t["libelle"] for t in uncategorized["items"])
 
+    def test_delete_is_rolled_back_when_the_rules_cannot_be_reapplied(self, seeded_db, client, monkeypatch):
+        # The DELETE and the re-derivation of the rules commit together: a failure of the second
+        # leaves the category, its rules and its operations as they were.
+        _upload(client)
+        courses = _category_id(client, "courses")
+
+        def fail(conn):
+            raise RuntimeError("apply_rules_in failed")
+
+        monkeypatch.setattr("app.api.categories.apply_rules_in", fail)
+        with pytest.raises(RuntimeError):
+            client.delete(f"/api/categories/{courses}")
+
+        cats = {c["name"]: c for c in client.get("/api/categories").json()}
+        assert cats["courses"]["rule_count"] == 2
+        uncategorized = client.get("/api/transactions", params={"uncategorized": True}).json()
+        assert not any("SUPERMARCHE" in t["libelle"] for t in uncategorized["items"])
+
     def test_move_rules_and_manual_assignments(self, seeded_db, client):
         _upload(client)
         courses = _category_id(client, "courses")

@@ -3,7 +3,7 @@ import sqlite3
 from fastapi import APIRouter, HTTPException, Response
 
 from app.api.deps import DbPath
-from app.core.categorize import DEFICIT_GROUP, SAVINGS_GROUP, apply_rules, averaging_window
+from app.core.categorize import DEFICIT_GROUP, SAVINGS_GROUP, apply_rules_in, averaging_window
 from app.core.config_export import category_paths, csv_text
 from app.core.periods import partial_months
 from app.db import connect, euros, real_flow_clause, to_cents
@@ -181,10 +181,9 @@ def create_category(category: CategoryIn, db_path: DbPath) -> CategoryOut:
                 (child_id, category.parent_id),
             )
             # A budget target stays on the parent: a group's target covers its whole subtree.
-        result = _get_one(conn, child_id)
-    if moved:
-        apply_rules(db_path)  # re-derive non-manual rows through the moved rules → child
-    return result
+        if moved:
+            apply_rules_in(conn)  # re-derive non-manual rows through the moved rules → child
+        return _get_one(conn, child_id)
 
 
 @router.put("/{category_id}")
@@ -280,9 +279,8 @@ def move_to_category(category_id: int, move: CategoryMoveIn, db_path: DbPath) ->
             conn.execute(
                 f"UPDATE label_rules SET category_id = ? WHERE id IN ({marks})", (category_id, *rule_ids)
             )
-    if rule_ids:
-        # The income-anchor test ignores the category, so budget months don't move.
-        apply_rules(db_path)
+            # The income-anchor test ignores the category, so budget months don't move.
+            apply_rules_in(conn)
 
 
 @router.put("/{category_id}/target")
@@ -366,4 +364,4 @@ def delete_category(category_id: int, db_path: DbPath) -> None:
         conn.execute(
             "DELETE FROM categories WHERE id = ?", (category_id,)
         )  # FK: tx -> NULL, remaining rules cascade
-    apply_rules(db_path)
+        apply_rules_in(conn)

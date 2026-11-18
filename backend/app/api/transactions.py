@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Query, Response
 
 from app.api.categories import csv_response, reject_group_target
 from app.api.deps import AccountFilter, DbPath
-from app.core.categorize import apply_rules
+from app.core.categorize import apply_rules_in
 from app.core.config_export import category_paths
 from app.core.transfers import pair_manually, set_transfer_mode, transfer_candidates
 from app.core.triage import conflicted_operations, uncategorized_groups
@@ -396,8 +396,8 @@ def patch_transactions(patch: TransactionsBulkPatch, db_path: DbPath) -> list[Tr
             f"WHERE id IN ({marks})",
             (patch.category_id, int(patch.category_id is not None), patch.note, *ids),
         )
-    if patch.category_id is None:
-        apply_rules(db_path)
+        if patch.category_id is None:
+            apply_rules_in(conn)
     return _load(db_path, ids)
 
 
@@ -429,9 +429,7 @@ def patch_transaction(
                 _set_split(conn, transaction_id, patch.split_category_id, patch.split_amount)
         if "note" in fields:
             conn.execute("UPDATE transactions SET note = ? WHERE id = ?", (patch.note, transaction_id))
-
-    if "category_id" in fields and patch.category_id is None:
-        apply_rules(db_path)  # cleared override: let the rules engine reclaim the row
-    with connect(db_path) as conn:
+        if "category_id" in fields and patch.category_id is None:
+            apply_rules_in(conn)  # cleared override: let the rules engine reclaim the row
         row = conn.execute(f"{_SELECT} WHERE t.id = ?", (transaction_id,)).fetchone()
     return _to_model(row)
