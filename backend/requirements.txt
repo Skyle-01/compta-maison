@@ -1,4 +1,4 @@
 # Runtime dependencies. Exact pins on direct dependencies; bump by hand (pip list --outdated).
-fastapi==0.141.1
+fastapi==0.164.0
 uvicorn==0.54.0
-python-multipart==0.0.32
+python-multipart==0.0.34
