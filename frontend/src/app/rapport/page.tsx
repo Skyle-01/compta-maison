@@ -162,7 +162,7 @@ function Report({
 
 export default function ReportPage() {
   const accounts = useAccounts();
-  const { ready, months: available } = useFilters();
+  const { ready, monthsError, months: available } = useFilters();
   // The months and options come from the Export page's link, read client-side once the month list is
   // loaded (`ready` is false during the server render, so `window` is never touched there).
   const request = useMemo<ReportRequest | null>(
@@ -226,8 +226,8 @@ export default function ReportPage() {
         le contenu se choisissent sur la page Export.
       </p>
 
-      {error && <p className="text-red-700">{error}</p>}
-      {ready && available.length === 0 ? (
+      {(monthsError ?? error) && <p className="text-red-700">{monthsError ?? error}</p>}
+      {ready && !monthsError && available.length === 0 ? (
         <p className="text-zinc-500">Aucune transaction pour l&apos;instant : rien à mettre dans un rapport.</p>
       ) : reports && request ? (
         // Centred on screen, so the landscape page may overflow the content column on both sides.
@@ -249,7 +249,7 @@ export default function ReportPage() {
           )}
         </div>
       ) : (
-        !error && <p className="text-zinc-500">Chargement…</p>
+        !(monthsError ?? error) && <p className="text-zinc-500">Chargement…</p>
       )}
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import {
   applyUrl,
   effectiveMonth,
@@ -16,6 +16,9 @@ import {
 type FiltersValue = {
   /** False until the month list is loaded: pages wait before fetching. */
   ready: boolean;
+  /** Why the month list could not be loaded (backend unreachable), else null: a page that relies on the
+   *  list says so instead of announcing an empty database. */
+  monthsError: string | null;
   months: string[];
   partial: string[];
   /** The month shown, always an existing one ("" on an empty database). */
@@ -54,6 +57,7 @@ export function FiltersProvider({ children }: { children: React.ReactNode }) {
   const [filters, setFilters] = useState<Filters>(loadFilters);
   const [appliedSearch, setAppliedSearch] = useState<string | null>(null);
   const [available, setAvailable] = useState(NO_MONTHS);
+  const [monthsError, setMonthsError] = useState<string | null>(null);
 
   // Apply a link's filters while rendering (not in an effect), so the page it opens never fetches
   // with the previous filters first.
@@ -67,8 +71,14 @@ export function FiltersProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     api
       .dashboard()
-      .then((d) => setAvailable({ months: d.months_available, partial: d.months_partial, loaded: true }))
-      .catch(() => setAvailable({ ...NO_MONTHS, loaded: true })); // the pages report the failure themselves
+      .then((d) => {
+        setAvailable({ months: d.months_available, partial: d.months_partial, loaded: true });
+        setMonthsError(null);
+      })
+      .catch((e) => {
+        setAvailable({ ...NO_MONTHS, loaded: true });
+        setMonthsError(errorMessage(e));
+      });
   }, [pathname]);
 
   const change = useCallback((patch: Partial<Filters>) => {
@@ -83,6 +93,7 @@ export function FiltersProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<FiltersValue>(
     () => ({
       ready: available.loaded,
+      monthsError,
       months: available.months,
       partial: available.partial,
       month,
@@ -93,7 +104,7 @@ export function FiltersProvider({ children }: { children: React.ReactNode }) {
       setAll: (all) => change({ all }),
       setAccount: (account) => change({ account }),
     }),
-    [available, month, filters.all, filters.account, change],
+    [available, monthsError, month, filters.all, filters.account, change],
   );
 
   return <FiltersContext.Provider value={value}>{children}</FiltersContext.Provider>;

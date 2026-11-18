@@ -17,7 +17,7 @@ const LINK_BUTTON = "text-zinc-600 underline hover:text-zinc-900 hover:no-underl
 
 export default function ExportPage() {
   const router = useRouter();
-  const { ready, months, partial } = useFilters();
+  const { ready, monthsError, months, partial } = useFilters();
   const [selected, setSelected] = useState<string[]>([]);
   const [pdfOperations, setPdfOperations] = useState(DEFAULT_OPTIONS.operations);
   const [flow, setFlow] = useState(DEFAULT_OPTIONS.flow);
@@ -89,7 +89,9 @@ export default function ExportPage() {
         page web à lire sur un téléphone.
       </p>
 
-      {ready && months.length === 0 ? (
+      {monthsError ? (
+        <p className="text-red-700">{monthsError}</p>
+      ) : ready && months.length === 0 ? (
         <p className="text-zinc-500">Aucune transaction pour l&apos;instant : rien à exporter.</p>
       ) : (
         <>
