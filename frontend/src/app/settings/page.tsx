@@ -175,13 +175,19 @@ function AccountsSection() {
   async function save() {
     setSaved(null);
     setError(null);
+    // The PUT creates or updates: without this guard "adding" an existing code would wipe its aliases.
+    const code = draft.code.trim().toUpperCase();
+    if (!editing && accounts.some((a) => a.code === code)) {
+      setError(`Le compte ${code} existe déjà : modifiez-le depuis la liste.`);
+      return;
+    }
     try {
       const a = await api.saveAccount(draft.code, {
         label: draft.label,
         type: draft.type,
         deposit_pattern: draft.type === "savings" ? draft.pattern : null,
         aliases: draft.aliases.split("\n"),
-        start_date: draft.type === "checking" && draft.startDate ? draft.startDate : null,
+        start_date: draft.startDate || null,
         color: draft.color || null,
       });
       setSaved(`Compte ${a.code} enregistré, virements recalculés. Pensez à « Enregistrer la configuration » (section Sauvegarde).`);
