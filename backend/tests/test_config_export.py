@@ -133,6 +133,22 @@ def test_first_save_backs_up_only_the_db_and_is_no_restore_source(seeded_db, cli
     assert reset_db._latest_backup(tmp_path / "backups") == older  # the DB-only backup is skipped
 
 
+def test_a_save_backup_holds_the_older_config_and_is_no_restore_source(
+    seeded_db, client, tmp_path, monkeypatch
+):
+    # The second save backs up the config of the first one (plus the DB); config/ then holds the
+    # newer one, so restoring "the latest backup" would silently drop the edits made in between.
+    reset_db = isolate_reset_db(tmp_path, monkeypatch)
+    older = tmp_path / "backups" / "20000101_000000"
+    export_config(seeded_db, older)
+    export_config(seeded_db, config(tmp_path))
+
+    backup = Path(client.post("/api/config/export").json()["backup_dir"])
+
+    assert (backup / "categories.csv").exists() and (backup / "compta.db").exists()
+    assert reset_db._latest_backup(tmp_path / "backups") == older
+
+
 def test_an_interrupted_save_leaves_no_truncated_csv(seeded_db, client, tmp_path, monkeypatch):
     config(tmp_path).mkdir()
     for name in CONFIG_FILES:

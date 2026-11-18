@@ -109,10 +109,14 @@ def snapshot(db_path: Path) -> Path:
 
 
 def _latest_backup(root: Path) -> Path:
-    """Most recent backups/<ts>/ snapshot directory. Exits if there are none. A backup without a
-    categories.csv (the Réglages save taken while the config dir was empty holds only compta.db)
-    is no taxonomy source, so it is skipped."""
-    snaps = sorted((p for p in root.glob("*") if (p / "categories.csv").exists()), reverse=True)
+    """Most recent backups/<ts>/ snapshot directory. Exits if there are none. Two kinds of directory
+    are no taxonomy source and are skipped: one without a categories.csv (the Réglages save taken
+    while the config dir was empty holds only compta.db) and one with a compta.db (a Réglages save
+    holds the config as it was *before* that save, while config/ already has the newer one)."""
+    snaps = sorted(
+        (p for p in root.glob("*") if (p / "categories.csv").exists() and not (p / "compta.db").exists()),
+        reverse=True,
+    )
     if not snaps:
         sys.exit(f"No snapshots under {root} to restore from. Run with --source defaults instead.")
     return snaps[0]

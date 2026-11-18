@@ -36,8 +36,8 @@ Written by `core/config_export.py` (`csv_text`, `category_paths`, `account_rows`
 ## Saving the config dir (`POST /api/config/export` → `config_export.py::save_config`)
 - Writes the five `CONFIG_FILES` (`accounts.csv`, `categories.csv`, `rules.csv`, `overrides.csv`, `transfer_markers.csv`) into `app.state.config_dir`; never touches any other file there (`bank_profiles.toml`, `settings.toml`, ...). No download (the server writes the disk), no automatic save (button only, by choice).
 - First copies the files it is about to replace and the DB (sqlite3 backup API) to a new `backups/<ts>/` (`_2`... within the same second); nothing reaches the config dir if that backup fails. Each CSV goes to a `.tmp` then `os.replace` (an `OSError`, e.g. a CSV open in Excel, is a French 500).
-- A backup taken while the config dir had no `categories.csv` holds only `compta.db`: `reset_db.py::_latest_backup` skips dirs without `categories.csv`.
-- A snapshot dir may also hold `inputs/` (see « Exporting the operations » below); `_latest_backup` still only needs `categories.csv`.
+- A backup taken while the config dir had no `categories.csv` holds only `compta.db`. A backup of a save holds the config **as it was before that save** (config/ has the newer one) plus `compta.db`: `reset_db.py::_latest_backup` skips dirs without `categories.csv` and dirs with a `compta.db`, so `--source backup` only picks a `reset_db.py` snapshot (config only); with none, it exits and points to `--source defaults`.
+- A snapshot dir may also hold `inputs/` (see « Exporting the operations » below); `_latest_backup` ignores it.
 - A pre-accounts.csv snapshot borrows `accounts.csv` from the config dir.
 - Adding a column that `export_config` reads breaks `reset_db.py --source live` (the pre-rebuild snapshot reads the old DB, nothing is deleted): copy `compta.db` first, add the nullable column by hand with `ALTER TABLE`, then rebuild. No tolerant-export code on purpose (no migration ladder).
 
