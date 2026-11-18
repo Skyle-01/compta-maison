@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from app.db import connect
 from app.main import create_app
 from scripts.import_csv import import_csv
-from tests.api_helpers import _export, _upload, _upload_transfers
+from tests.api_helpers import _category_id, _export, _upload, _upload_transfers
 from tests.conftest import make_db
 
 
@@ -80,6 +80,44 @@ class TestTransferApi:
         assert kinds["CARTE 12/06 SUPERMARCHE"] == "transfer"  # any label pairs again
 
         assert client.put("/api/transfer-markers", json={"markers": []}).json()["is_default"] is True
+
+
+class TestTransferMarkersReapplyRules:
+    HEADER = b'"Date operation";"Date valeur";"Libelle";"Debit";"Credit"\n'
+
+    def test_changing_the_markers_reapplies_the_rules(self, seeded_db, client):
+        client.post(
+            "/api/imports",
+            files={
+                "file": (
+                    "RELEVE_COMPTE_PERSO_2026.csv",
+                    self.HEADER + b'"10/06/2026";"10/06/2026";"VIR INTERNE SUPER";"40,00";""\n',
+                    "text/csv",
+                )
+            },
+        )
+        client.post(
+            "/api/imports",
+            files={
+                "file": (
+                    "RELEVE_COMPTE_JOINT_2026.csv",
+                    self.HEADER + b'"10/06/2026";"10/06/2026";"VIR INTERNE SUPER";"";"40,00"\n',
+                    "text/csv",
+                )
+            },
+        )
+        bar = _category_id(client, "bar")
+        client.post("/api/rules", json={"category_id": bar, "pattern": "INTERNE SUPER"})
+
+        def state() -> set[tuple[str, str | None]]:
+            items = client.get("/api/transactions").json()["items"]
+            return {(t["kind"], t["category"]) for t in items}
+
+        assert state() == {("transfer", None)}  # paired by the default VIR marker: no category
+        client.put("/api/transfer-markers", json={"markers": ["XYZ"]})
+        assert state() == {("expense", "bar"), ("income", "bar")}  # no longer a transfer: the rule applies
+        client.put("/api/transfer-markers", json={"markers": []})
+        assert state() == {("transfer", None)}  # a transfer again: the category is dropped
 
 
 class TestTransferOverrides:

@@ -82,6 +82,21 @@ class TestCategories:
         uncategorized = client.get("/api/transactions", params={"uncategorized": True}).json()
         assert any("SUPERMARCHE" in t["libelle"] for t in uncategorized["items"])
 
+    def test_delete_leaf_with_an_anchor_rule_recomputes_budget_months(self, seeded_db, client):
+        # 'salaire' holds the anchor rule; with a sibling, deleting it drops the rule (no roll-up),
+        # so the late-June paycheck no longer opens July.
+        fixe = _category_id(client, "fixe")
+        assert client.post("/api/categories", json={"name": "autre", "parent_id": fixe}).status_code == 201
+        csv = (
+            b'"Date operation";"Date valeur";"Libelle";"Debit";"Credit"\n'
+            b'"28/06/2026";"28/06/2026";"VIR EMPLOYEUR SALAIRE";"";"2500,00"\n'
+            b'"29/06/2026";"29/06/2026";"CARTE SUPERMARCHE";"50,00";""\n'
+        )
+        client.post("/api/imports", files={"file": ("RELEVE_COMPTE_JOINT_2026.csv", csv, "text/csv")})
+        assert client.delete(f"/api/categories/{_category_id(client, 'salaire')}").status_code == 204
+        months = {t["libelle"]: t["budget_month"] for t in client.get("/api/transactions").json()["items"]}
+        assert months["CARTE SUPERMARCHE"] == "2026-06"
+
     def test_delete_is_rolled_back_when_the_rules_cannot_be_reapplied(self, seeded_db, client, monkeypatch):
         # The DELETE and the re-derivation of the rules commit together: a failure of the second
         # leaves the category, its rules and its operations as they were.

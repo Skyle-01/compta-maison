@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Response
 from app.api.deps import DbPath
 from app.core.categorize import DEFICIT_GROUP, SAVINGS_GROUP, apply_rules_in, averaging_window
 from app.core.config_export import category_paths, csv_text
-from app.core.periods import partial_months
+from app.core.periods import partial_months, recompute_budget_months_in
 from app.db import connect, euros, real_flow_clause, to_cents
 from app.schemas import CategoryIn, CategoryMoveIn, CategoryOut, CategoryTargetIn
 
@@ -365,3 +365,4 @@ def delete_category(category_id: int, db_path: DbPath) -> None:
             "DELETE FROM categories WHERE id = ?", (category_id,)
         )  # FK: tx -> NULL, remaining rules cascade
         apply_rules_in(conn)
+        recompute_budget_months_in(conn)  # a cascaded rule may have been an income anchor
