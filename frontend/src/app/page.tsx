@@ -36,13 +36,13 @@ import { useMonthDashboard } from "@/lib/useMonthDashboard";
  *  by whether an increase is good (revenus, reste) or bad (dépenses). */
 function DeltaLine({ delta, prevMonth, goodIsUp }: { delta: number; prevMonth: string; goodIsUp: boolean }) {
   if (Math.abs(delta) < 0.005) {
-    return <div className="mt-1 text-xs text-zinc-500">stable vs {frenchMonthShort(prevMonth)}</div>;
+    return <div className="mt-1 text-xs text-zinc-500">stable par rapport à {frenchMonthShort(prevMonth)}</div>;
   }
   const up = delta > 0;
   const good = up === goodIsUp;
   return (
     <div className={`mt-1 text-xs ${good ? "text-green-700" : "text-red-700"}`}>
-      {up ? "▲" : "▼"} {formatEuro(Math.abs(delta))} vs {frenchMonthShort(prevMonth)}
+      {up ? "▲" : "▼"} {formatEuro(Math.abs(delta))} par rapport à {frenchMonthShort(prevMonth)}
     </div>
   );
 }

@@ -27,7 +27,8 @@ export default function RuleOperations({
       api
         .listTransactions({ ruleId: rule.id, limit: RULE_PAGE, offset })
         .then((page) => {
-          setItems((prev) => (offset === 0 ? page.items : [...prev, ...page.items]));
+          // Replace from the requested offset: a double click on "Afficher plus" must not append a page twice.
+          setItems((prev) => [...prev.slice(0, offset), ...page.items]);
           setTotal(page.total);
         })
         .catch((e) => setError(errorMessage(e))),

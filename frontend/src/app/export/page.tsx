@@ -59,8 +59,9 @@ export default function ExportPage() {
         today: new Date(),
       });
       const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
-      if (preview) {
-        preview.location.href = url;
+      if (action === "preview") {
+        if (preview) preview.location.href = url;
+        else setError("Fenêtre bloquée : autorisez les pop-up de ce site pour voir l'aperçu.");
       } else {
         const link = document.createElement("a");
         link.href = url;
