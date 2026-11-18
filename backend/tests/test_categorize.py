@@ -531,6 +531,22 @@ class TestBudgetStatus:
         ]
         assert status["untargeted"] == 0
 
+    def test_savings_goal_covers_no_spending(self, seeded_db):
+        # The target of the top-level Épargne is a monthly floor (the savings goal), not a cap: an
+        # expense classed straight under it stays in `untargeted`, with or without the goal.
+        with connect(seeded_db) as conn:
+            conn.execute(
+                "INSERT INTO categories (name, parent_id, budget_target_cents) VALUES ('Épargne', NULL, 30000)"
+            )
+        import_rows(seeded_db, ("2026-06-06", "2026-06-06", "VIREMENT BOURSE", 200, 0, "JOINT"))
+        with connect(seeded_db) as conn:
+            conn.execute(
+                "UPDATE transactions SET category_id = ?, category_manual = 1",
+                (cat_id(seeded_db, "Épargne"),),
+            )
+        status = budget_status(seeded_db, "2026-06")
+        assert (status["groups"], status["savings_target"], status["untargeted"]) == ([], 300, 200)
+
     def test_zero_target_does_not_divide_by_zero(self, seeded_db):
         _set_target(seeded_db, "courses", 10000)
         _set_target(seeded_db, "bar", 1000)

@@ -326,11 +326,13 @@ def budget_status(db_path: Path, month: str | None = None, n_months: int = 1) ->
         return list(reversed(chain))  # top-level first
 
     def holder(cid: int | None) -> int | None:
-        """The targeted category covering `cid` (itself or its nearest targeted ancestor)."""
+        """The targeted category covering `cid` (itself or its nearest targeted ancestor). The savings
+        goal (target of the top-level Épargne) is a floor, not a spending cap: it covers nothing."""
         while cid is not None:
-            if categories[cid][2] is not None:
+            name, parent_id, target = categories[cid]
+            if target is not None and not (parent_id is None and name == SAVINGS_GROUP):
                 return cid
-            cid = categories[cid][1]
+            cid = parent_id
         return None
 
     actuals: dict[int, int] = {}
