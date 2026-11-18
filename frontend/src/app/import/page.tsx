@@ -170,11 +170,14 @@ export default function ImportPage() {
               >
                 {/* Empty: the backend infers the account from the file name (bank profiles included). */}
                 <option value="">Déduire du nom du fichier</option>
-                {accounts.map((a) => (
-                  <option key={a.code} value={a.code}>
-                    {a.label} ({a.code})
-                  </option>
-                ))}
+                {/* An external savings account (a deposit pattern) has no statement of its own. */}
+                {accounts
+                  .filter((a) => !a.deposit_pattern)
+                  .map((a) => (
+                    <option key={a.code} value={a.code}>
+                      {a.label} ({a.code})
+                    </option>
+                  ))}
               </select>
             </div>
             <button
@@ -225,7 +228,7 @@ export default function ImportPage() {
               {Object.entries(result.balance_warnings).map(([month, diff]) => (
                 <p key={month} className="text-amber-800">
                   {frenchMonth(month)} : les opérations sans catégorie ne s’équilibrent pas (
-                  {formatEuro(diff)} d’écart) - ajoutez des règles ou vérifiez les transactions.
+                  {formatEuro(diff)} d&apos;écart) - ajoutez des règles ou vérifiez les transactions.
                 </p>
               ))}
             </div>

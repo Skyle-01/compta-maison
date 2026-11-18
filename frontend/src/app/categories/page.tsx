@@ -154,7 +154,9 @@ export default function CategoriesPage() {
       return run(async () => warnOfConflicts(await api.updateRule(id, ruleFormToPayload(form))));
     },
     deleteRule(rule) {
-      if (confirm(`Supprimer la règle « ${rule.pattern} » ?`)) run(() => api.deleteRule(rule.id));
+      if (confirm(`Supprimer la règle « ${rule.pattern} » ?`))
+        // A ticked rule that no longer exists would make « Déplacer » answer 404.
+        run(() => api.deleteRule(rule.id)).then((ok) => ok && setSelRules((s) => (s.has(rule.id) ? toggled(s, rule.id) : s)));
     },
     classAside,
     saveNote: (id, note) => run(() => api.updateTransaction(id, { note: note.trim() || null })),
@@ -165,7 +167,10 @@ export default function CategoriesPage() {
           `Supprimer le classement manuel de « ${tx.libelle} » ? L'opération repassera sous les règles automatiques.`,
         )
       )
-        run(() => api.updateTransaction(tx.id, { category_id: null, note: null }));
+        // A ticked operation that is no longer manual would make « Déplacer » answer 422.
+        run(() => api.updateTransaction(tx.id, { category_id: null, note: null })).then(
+          (ok) => ok && setSelTx((s) => (s.has(tx.id) ? toggled(s, tx.id) : s)),
+        );
     },
   };
 

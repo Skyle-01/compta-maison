@@ -141,7 +141,7 @@ Toutes les règles sur une seule page, pour les chercher, repérer une erreur et
 
 ![La page Importer](img/import.png)
 
-- **Envoyer un relevé** : choisir le fichier CSV de la banque. Le compte est déduit du nom du fichier, qui doit contenir le nom du compte ou l'un de ses alias. Un fichier dont le compte est inconnu est refusé.
+- **Envoyer un relevé** : choisir le fichier CSV de la banque. Le compte est déduit du nom du fichier, qui doit contenir le nom du compte ou l'un de ses alias. Un fichier dont le compte est inconnu est refusé. La liste des comptes ne propose pas les comptes d'épargne externes (sans relevé).
 - **Importer les nouveaux relevés** : prend en compte les fichiers déposés dans le dossier `inputs/`. Les opérations déjà connues sont ignorées, rien n'est supprimé.
 - Les relevés envoyés sont archivés dans `inputs/`. Les opérations antérieures à la date de départ sont écartées : celle de `settings.toml` (`start_date`, pour toute la comptabilité) ou celle du compte (voir Réglages), la plus tardive des deux.
 - Au premier import d'un compte, si ses opérations commencent plus de 4 jours après l'ouverture du mois budgétaire (le versement du salaire qui l'ouvre), un avertissement orange le signale et propose la date du salaire suivant comme date de départ du compte : ce mois-là serait incomplet pour lui. L'avertissement n'empêche rien.

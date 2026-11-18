@@ -11,14 +11,23 @@ export default function DataDirForm({ status }: { status: DataDirStatus }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const problem = status.problem && (
+    <p role="alert" className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+      {status.problem}
+    </p>
+  );
+
   if (status.locked) {
     return (
-      <p className="text-sm text-zinc-600">
-        Dossier fixé par la variable d&apos;environnement{" "}
-        <code className="rounded bg-zinc-100 px-1 text-zinc-700">COMPTA_DATA_DIR</code> :{" "}
-        <code className="rounded bg-zinc-100 px-1 text-zinc-700">{status.path}</code>. Modifiez la
-        variable, puis relancez l&apos;application pour en changer.
-      </p>
+      <div className="space-y-2">
+        {problem}
+        <p className="text-sm text-zinc-600">
+          Dossier fixé par la variable d&apos;environnement{" "}
+          <code className="rounded bg-zinc-100 px-1 text-zinc-700">COMPTA_DATA_DIR</code> :{" "}
+          <code className="rounded bg-zinc-100 px-1 text-zinc-700">{status.path}</code>. Modifiez la
+          variable, puis relancez l&apos;application pour en changer.
+        </p>
+      </div>
     );
   }
 
@@ -37,11 +46,7 @@ export default function DataDirForm({ status }: { status: DataDirStatus }) {
 
   return (
     <form onSubmit={save} className="space-y-2">
-      {status.problem && (
-        <p role="alert" className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          {status.problem}
-        </p>
-      )}
+      {problem}
       {error && (
         <p role="alert" className="rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">
           {error}

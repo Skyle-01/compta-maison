@@ -276,6 +276,7 @@ export default function TriagePage() {
     const following = current.count > 1 ? current.key : (groups[active + 1]?.key ?? null);
     return act(following, async () => {
       await api.pairTransfer([op.id, partner.id]);
+      setDraft(null); // a tick on the paired operation must not carry over to what is left
       return {
         message: pairedMessage(op, partner),
         key: current.key,
