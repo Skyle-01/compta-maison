@@ -19,3 +19,5 @@
 - 2026-11-17: noticed during a closeout; not investigated.
 
 - 2026-11-18: 7 consecutive failures (full suite, one file, root and `frontend/`, `--no-isolate`) right after `npm run lint`, then a pass after a 20 s pause; a single-file run passed between two failing ones. A run before any lint passed at once. Fits the lead above (something the previous tool leaves breaks the first starts for a short while).
+
+- 2026-11-18 (review session): same pattern, 19 files failing in the full suite and in a single file, mostly right after other tools ran (pytest, ruff, eslint, `npm run build`), while pytest was also running in the background at times; a single-file run passed twice in between and the full suite passed (19 files, 183 tests) once the machine had been idle for a while. So the failure may also correlate with load; not isolated.
