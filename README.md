@@ -54,7 +54,7 @@ your own `accounts.csv` their account names no longer resolve).
      `2026-08-28`) is the account's own cutoff: its lines valued earlier are not imported, on top
      of the books' `start_date` (the later of the two applies). Pick the date of the paycheck that
      opens the first budget month the account should count in; after changing it, rebuild with `reset_db.py`.
-   - `categories.csv`: `path;budget_target` — one full category path per line
+   - `categories.csv`: `path;budget_target` - one full category path per line
      (`Vie courante / Courses`), with an optional monthly spending target in euros on leaf categories
      (`450.00`; a file with only the `path` column still loads).
    - `rules.csv`: `category_path;pattern;is_income_anchor;description;account`. A pattern is a
