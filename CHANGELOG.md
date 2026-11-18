@@ -4,6 +4,10 @@ Tous les changements notables de compta-maison sont notés ici. Le format suit [
 
 ## [Non publié]
 
+### Supprimé
+
+- La page « Récurrents » (les flux qui reviennent chaque mois) et la ligne d'écarts qui la signalait sur « Le mois ».
+
 ### Modifié
 
 - Graphique des flux : les bandes d'une catégorie sans sous-catégorie, ainsi que celles vers « Épargne » et « Reste », passent à côté des sous-catégories au lieu de les traverser, ce qui réduit les croisements.
