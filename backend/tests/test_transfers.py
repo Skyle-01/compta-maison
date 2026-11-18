@@ -445,6 +445,18 @@ class TestManualTransfers:
         assert self._state(db)["VIR VERS LIVRET ENFANT"] == ("transfer", 0, False)
         assert income_and_expenses(db, "2026-06") == (50.0, 0.0)
 
+    def test_manual_expense_decision_on_a_deposit_is_handed_back_to_detection(self, db):
+        # A "not a transfer" decision taken before the deposit pattern existed (or an overrides.csv
+        # line with kind=expense) must not count the deposit as an expense and as savings.
+        import_rows(db, *self.DEPOSIT_AND_GIFT)
+        with connect(db) as conn:
+            conn.execute(
+                "UPDATE transactions SET kind = 'expense', kind_manual = 1 WHERE libelle = 'VIR VERS LIVRET ENFANT'"
+            )
+        recompute_transfers(db)
+        assert self._state(db)["VIR VERS LIVRET ENFANT"] == ("transfer", 0, False)
+        assert income_and_expenses(db, "2026-06") == (50.0, 0.0)
+
     def test_pair_manually_rejects_external_deposit(self, db):
         import_rows(db, *self.DEPOSIT_AND_GIFT)
         ids = _ids(db)

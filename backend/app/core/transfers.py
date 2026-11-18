@@ -256,7 +256,7 @@ def recompute_transfers_in(conn: sqlite3.Connection) -> int:
     so they drop out of income/expense/balance.
 
     Only non-manual rows are touched (kind_manual=1 - a manual pair, unpair or single-row
-    decision - is left as the user set it). Idempotent.
+    decision - is left as the user set it), except external savings deposits (see below). Idempotent.
 
     A final pass marks deposits to *external* savings accounts (a child's Livret A, which have a
     `deposit_pattern` but no imported statement) as `kind='transfer'` too, so they drop out of
@@ -285,13 +285,14 @@ def recompute_transfers_in(conn: sqlite3.Connection) -> int:
 
     # External savings deposits: a checking-account row whose libellé contains the pattern (any case)
     # of a savings account that has no statement of its own. Mark as transfer (out of
-    # expenses); the reset above already restored these to income/expense, so this is safe.
+    # expenses). Manual rows are taken too, handing them back to detection: a manual "not a
+    # transfer" would count the deposit as an expense *and* as savings (a pattern added later).
     for _code, _label, pattern in savings_accounts(conn):
         if not pattern:
             continue
         cur = conn.execute(
-            "UPDATE transactions SET kind = 'transfer' "
-            f"WHERE kind_manual = 0 AND kind != 'transfer' AND {deposit_match_clause()}",
+            "UPDATE transactions SET kind = 'transfer', kind_manual = 0 "
+            f"WHERE kind != 'transfer' AND {deposit_match_clause()}",
             (pattern,),
         )
         marked += cur.rowcount
