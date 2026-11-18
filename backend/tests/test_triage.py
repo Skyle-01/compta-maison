@@ -268,6 +268,21 @@ class TestRulePreview:
         _, overlaps = rule_preview(seeded_db, "LECLERC", courses, account_id="PERSO")
         assert [(r.pattern, r.category_id, r.count) for r in overlaps] == [("DRIVE", bar, 1)]
 
+    def test_making_a_scoped_rule_global_previews_the_conflict_it_creates(self, seeded_db):
+        bar, courses = cat_id(seeded_db, "bar"), cat_id(seeded_db, "courses")
+        with connect(seeded_db) as conn:
+            conn.execute("INSERT INTO label_rules (category_id, pattern) VALUES (?, 'EDF')", (courses,))
+            scoped = conn.execute(
+                "INSERT INTO label_rules (category_id, pattern, account_id) VALUES (?, 'EDF', 'PERSO')",
+                (bar,),
+            ).lastrowid
+        _import(seeded_db, ("2026-06-01", "2026-06-01", "PRLV EDF", 40, 0, "PERSO"))
+        # Saved as it is, the account rule overrides the global one: no conflict.
+        assert rule_preview(seeded_db, "EDF", bar, rule_id=scoped, account_id="PERSO")[1] == []
+        # Made global, it conflicts with it: its old scope must not hide that.
+        _, overlaps = rule_preview(seeded_db, "EDF", bar, rule_id=scoped, account_id=None)
+        assert [(r.pattern, r.category_id, r.count) for r in overlaps] == [("EDF", courses, 1)]
+
     def test_conflicted_rows_are_neither_counted_nor_grouped(self, seeded_db):
         with connect(seeded_db) as conn:
             conn.execute(

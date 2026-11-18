@@ -327,9 +327,10 @@ def rule_preview(
             "AND lr.account_id IS ? AND (? IS NULL OR t.account_id = ?) "
             "AND (? IS NOT NULL OR NOT EXISTS ("
             "  SELECT 1 FROM label_rules sr WHERE sr.account_id = t.account_id AND instr(t.libelle, sr.pattern) > 0"
+            "  AND sr.id IS NOT ?"  # the edited rule's stored scope is about to change
             ")) "
             "GROUP BY lr.id ORDER BY COUNT(*) DESC, lr.id",
-            (pattern, rule_id, category_id, account_id, account_id, account_id, account_id),
+            (pattern, rule_id, category_id, account_id, account_id, account_id, account_id, rule_id),
         ).fetchall()
     return len(uncategorized), [RuleOverlap(*row) for row in overlaps]
 
