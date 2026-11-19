@@ -103,6 +103,19 @@ function HeroSummary({ data }: { data: Dashboard }) {
   );
 }
 
+/** One 20 px column per level of a tree row. From level 1 on, a column draws a vertical guide at the
+ *  start of its parent's label, so the guide lasts as long as the parent's children (level 0 would
+ *  draw one line along the whole tree). Decorative, so outside the text-contrast rules. */
+function Indent({ depth }: { depth: number }) {
+  return Array.from({ length: depth }, (_, level) => (
+    <span
+      key={level}
+      aria-hidden
+      className={`w-5 shrink-0 ${level > 0 ? "border-l border-zinc-200" : ""}`}
+    />
+  ));
+}
+
 /** The balance tree, fully open: each leaf lists its operations (`operations`, loaded once for the
  *  whole tree; undefined while loading). Transactions are only ever assigned to leaf categories, so
  *  groups and the root just aggregate their children. */
@@ -122,34 +135,37 @@ function TreeNode({
   if (node.credit === 0 && node.debit === 0) return null;
   const isLeaf = depth > 0 && node.children.length === 0;
   const txns = operations?.get(node);
-  const childIndent = { paddingLeft: (depth + 1) * 20 };
+  // The separator sits on the content, not the row, so the guides run unbroken from row to row.
   return (
     <>
-      <div className="flex justify-between border-b border-zinc-100 py-1 text-sm" style={{ paddingLeft: depth * 20 }}>
-        <span className={depth <= 1 ? "font-medium" : ""}>
-          {node.synthetic && <AccountDot accounts={accounts} code={node.account_id} />}
-          {treeLabel(node.name)}
-        </span>
-        <span className={node.balance >= 0 ? "text-green-700" : "text-red-700"}>
-          {formatEuro(node.balance)}
-        </span>
+      <div className="flex text-sm hover:bg-zinc-50">
+        <Indent depth={depth} />
+        <div className="flex min-w-0 flex-1 justify-between border-b border-zinc-100 py-1">
+          <span className={depth <= 1 ? "font-medium" : ""}>
+            {node.synthetic && <AccountDot accounts={accounts} code={node.account_id} />}
+            {treeLabel(node.name)}
+          </span>
+          <span className={node.balance >= 0 ? "text-green-700" : "text-red-700"}>
+            {formatEuro(node.balance)}
+          </span>
+        </div>
       </div>
       {isLeaf && !txns && !failed && (
-        <div className="py-1 text-xs text-zinc-500" style={childIndent}>
-          Chargement…
+        <div className="flex text-xs text-zinc-500">
+          <Indent depth={depth + 1} />
+          <span className="py-1">Chargement…</span>
         </div>
       )}
       {txns?.map((t) => (
-        <div
-          key={t.id}
-          className="flex justify-between border-b border-zinc-50 py-0.5 text-xs text-zinc-600"
-          style={childIndent}
-        >
-          <span className="min-w-0 truncate pr-2">
-            <AccountDot accounts={accounts} code={t.account_id} />
-            <span className="text-zinc-500">{frenchDate(t.date_valeur)}</span> {t.libelle}
-          </span>
-          <SignedAmount tx={t} />
+        <div key={t.id} className="flex text-xs text-zinc-600 hover:bg-zinc-50">
+          <Indent depth={depth + 1} />
+          <div className="flex min-w-0 flex-1 justify-between border-b border-zinc-50 py-0.5">
+            <span className="min-w-0 truncate pr-2">
+              <AccountDot accounts={accounts} code={t.account_id} />
+              <span className="text-zinc-500">{frenchDate(t.date_valeur)}</span> {t.libelle}
+            </span>
+            <SignedAmount tx={t} />
+          </div>
         </div>
       ))}
       {node.children.map((child) => (
