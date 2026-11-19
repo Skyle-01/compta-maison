@@ -4,6 +4,10 @@ Tous les changements notables de compta-maison sont notés ici. Le format suit [
 
 ## [Non publié]
 
+### Ajouté
+
+- Budget : « Proposer des objectifs » calcule un objectif par groupe à partir du revenu et des dépenses moyennes, avec une part d'épargne réglable, et ne l'enregistre que si vous le validez ; les objectifs déjà fixés sont gardés.
+
 ### Supprimé
 
 - La page « Récurrents » (les flux qui reviennent chaque mois) et la ligne d'écarts qui la signalait sur « Le mois ».

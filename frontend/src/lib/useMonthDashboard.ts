@@ -9,10 +9,12 @@ import { ALL_MONTHS, api, errorMessage, type Dashboard } from "@/lib/api";
 export function useMonthDashboard({ allowAll = false }: { allowAll?: boolean } = {}): {
   data: Dashboard | null;
   error: string | null;
+  reload: () => void;
 } {
   const { ready, month, all } = useFilters();
   const [data, setData] = useState<Dashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [version, setVersion] = useState(0); // bumped by `reload`, e.g. after the targets changed
   const period = allowAll && all ? ALL_MONTHS : month; // "" on an empty database: the latest, none
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export function useMonthDashboard({ allowAll = false }: { allowAll?: boolean } =
     return () => {
       stale = true;
     };
-  }, [ready, period]);
+  }, [ready, period, version]);
 
-  return { data, error };
+  return { data, error, reload: () => setVersion((v) => v + 1) };
 }

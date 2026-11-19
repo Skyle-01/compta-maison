@@ -44,7 +44,18 @@ Pour chaque compte d'épargne, l'application calcule le net du mois : positif, c
 
 ![La page Budget](img/budget.png)
 
-La page « Budget » compare, pour le mois choisi (liste déroulante, « Dernier mois »), la dépense de chaque catégorie qui a un objectif à son plafond. Vert sous 90 %, orange entre 90 et 100 %, rouge au-delà. Le solde du budget (revenu de référence - objectifs de dépense - objectif d'épargne) passe au rouge s'il est négatif : c'est un avertissement, jamais un blocage. Les objectifs se fixent dans « Catégories ».
+La page « Budget » compare, pour le mois choisi (liste déroulante, « Dernier mois »), la dépense de chaque catégorie qui a un objectif à son plafond. Vert sous 90 %, orange entre 90 et 100 %, rouge au-delà. Le solde du budget (revenu de référence - objectifs de dépense - objectif d'épargne) passe au rouge s'il est négatif : c'est un avertissement, jamais un blocage. Les objectifs se fixent dans « Catégories », ou à partir d'une proposition (voir ci-dessous).
+
+### Proposer des objectifs
+
+En haut de la page, « Proposer des objectifs » calcule un objectif par groupe de catégories à partir de vos moyennes, sans rien enregistrer tant que vous ne cliquez pas sur « Enregistrer ». Deux réglages suffisent :
+
+- **Épargner X % du revenu** (10 % par défaut) : cette part du revenu moyen est mise de côté, et devient l'objectif d'épargne (un minimum visé).
+- **Moyennes sur** 3, 6 ou 12 mois complets (6 par défaut).
+
+Le reste du revenu est réparti entre les groupes au prorata de leur dépense moyenne, arrondi vers le bas à 5 €. Si vous dépensez moins que ce reste, chaque objectif est simplement la dépense moyenne arrondie. Si vous dépensez plus, tous les objectifs sont réduits du même pourcentage, et la page l'indique. Le tableau montre, pour chaque groupe, la dépense moyenne, l'objectif actuel et l'objectif proposé : décochez une ligne pour ne pas l'enregistrer.
+
+Les objectifs déjà fixés sont gardés : leur montant est retiré du reste à répartir. Cochez la ligne d'un groupe qui a son propre objectif pour le remplacer (il rejoint alors la répartition). Un groupe dont une sous-catégorie a déjà un objectif reste tel quel, puisqu'il n'y a qu'un objectif par branche.
 
 ## Statistiques
 

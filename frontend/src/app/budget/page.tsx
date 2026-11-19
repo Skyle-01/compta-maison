@@ -5,11 +5,12 @@ import BudgetSection from "@/components/BudgetSection";
 import HelpLink from "@/components/HelpLink";
 import MonthNotice from "@/components/MonthNotice";
 import PeriodFilter from "@/components/PeriodFilter";
+import SuggestTargets from "@/components/SuggestTargets";
 import { hasTargets } from "@/lib/budget";
 import { useMonthDashboard } from "@/lib/useMonthDashboard";
 
 export default function BudgetPage() {
-  const { data, error } = useMonthDashboard();
+  const { data, error, reload } = useMonthDashboard();
 
   if (error || !data?.month) return <MonthNotice data={data} error={error} />;
 
@@ -22,9 +23,10 @@ export default function BudgetPage() {
         </h1>
         <PeriodFilter />
       </div>
+      <SuggestTargets initialOpen={!hasTargets(data.budget)} onApplied={reload} />
       {!hasTargets(data.budget) ? (
         <p className="text-sm text-zinc-500">
-          Aucun objectif pour l&apos;instant. Fixez-en depuis la page{" "}
+          Aucun objectif pour l&apos;instant. Enregistrez une proposition ci-dessus ou fixez-les depuis la page{" "}
           <Link href="/categories" className="underline hover:no-underline">
             Catégories
           </Link>
