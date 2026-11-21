@@ -6,7 +6,7 @@ On the tablet there is no server: the backend logic has to run inside the page, 
 
 ## To do / to investigate
 
-- Run `backend/app` in a Web Worker on a desktop browser, behind the transport seam, with the Pyodide 314 line (CPython 3.14.2). Pin the Pyodide version and self-host its files (no CDN at run time, the app must open offline).
+- Run `backend/app` in a Web Worker on a desktop browser, behind the transport seam, with the Pyodide 314 line (CPython 3.14.2). Pin Pyodide 314.0.8 (the spec's sizes were measured on 314.0.2; same package versions in both) and self-host its files (no CDN at run time, the app must open offline).
 - Packages: `pydantic` (2.12.5), `pydantic_core` (WebAssembly wheel) and `fastapi` (0.136.1) come from the Pyodide distribution, `sqlite3` is bundled. `python-multipart` is not in the distribution and FastAPI refuses to import the `imports` router without it: ship its pure-Python wheel. The desktop venv has newer pydantic, FastAPI and Starlette than Pyodide: record the versions that run on the tablet and check the API behaves the same.
 - In-process call: build an ASGI scope in the Worker, call the FastAPI app, return status, headers and body to the transport. No uvicorn, no socket. Drive the ASGI lifespan so `init_db` runs, and call `create_app` with a path in the in-memory file system (`GET /api/data-dir` then says "configured": check that `DataDirGate` makes no other call).
 - Before `create_app`, check that the database file exists in OPFS; if not, show the French "load a database" screen (`init_db` would create an empty database). The database copy and the static build come from the same commit.
@@ -21,4 +21,4 @@ On the tablet there is no server: the backend logic has to run inside the page, 
 
 ## Progress
 
-- 2026-11-21: research done, Pyodide chosen as the candidate (spec section 5). Facts found: FastAPI and `pydantic_core` are in the Pyodide 314.0.2 distribution; nothing runs on the iPad yet.
+- 2026-11-21: research done, Pyodide chosen as the candidate (spec section 5). Facts found: FastAPI and `pydantic_core` are in the Pyodide 314.0.2 and 314.0.8 distributions; nothing runs on the iPad yet.
