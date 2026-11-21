@@ -4,17 +4,22 @@ Tous les changements notables de compta-maison sont notés ici. Le format suit [
 
 ## [Non publié]
 
+## [0.3.0] - 2026-11-21
+
 ### Ajouté
 
 - Budget : « Proposer des objectifs » calcule un objectif par groupe à partir du revenu et des dépenses moyennes, avec une part d'épargne réglable, et ne l'enregistre que si vous le validez ; les objectifs déjà fixés sont gardés.
+
+### Modifié
+
+- « Le mois » : le détail par catégorie trace un trait vertical par niveau et surligne la ligne sous la souris, pour relier plus facilement un libellé à son montant.
 
 ### Supprimé
 
 - La page « Récurrents » (les flux qui reviennent chaque mois) et la ligne d'écarts qui la signalait sur « Le mois ».
 
-### Modifié
+### Corrigé
 
-- « Le mois » : le détail par catégorie trace un trait vertical par niveau et surligne la ligne sous la souris, pour relier plus facilement un libellé à son montant.
 - Graphique des flux : les bandes d'une catégorie sans sous-catégorie, ainsi que celles vers « Épargne » et « Reste », passent à côté des sous-catégories au lieu de les traverser, ce qui réduit les croisements.
 
 ## [0.2.0] - 2026-11-18
