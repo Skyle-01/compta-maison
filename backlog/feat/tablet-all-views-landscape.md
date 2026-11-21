@@ -1,0 +1,15 @@
+# Tablet: every page usable in landscape and read-only
+
+## Context
+
+First real use (owner): consult every view, which is what the app is for. Same features as the web app in the end, starting read-only. Landscape only. The UI is desktop-only today, checked at about 1400 px; an iPad Pro 11-inch 2nd generation is about 1194 x 834 CSS px in landscape (from memory, to check on the device). The 12 pages are listed in `frontend/src/app` and described in `.claude/rules/frontend-pages.md`. Depends on `tablet-transport-seam`. Umbrella: `backlog/feat/tablet-port.md`.
+
+## To do / to investigate
+
+- A read-only setting of the tablet target. Write actions are hidden or disabled in the UI, and the in-browser backend refuses writes, so a bug in the UI cannot change the database. Define the list of write actions from the routes that are not GET.
+- Go through the 12 pages at 1194 x 834: nothing cut off, the Nav fits on one line, tap targets large enough, no feature that works only on hover or with a keyboard shortcut for reading.
+- Pages that are mostly for editing (« À classer », Catégories, Règles, Réglages, Import) must open and show their data, with the write controls off, not disappear. Decide with the owner whether to hide Import and Export entirely.
+- Check each page on the iPad (`tablet-device-test`) with the demo data.
+- Desktop behaviour unchanged: vitest, lint and build green. A new vitest file for any new pure helper, per project rule.
+
+## Progress
