@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
+  api,
   ApiError,
   errorDetails,
   errorMessage,
@@ -7,6 +8,7 @@ import {
   frenchDate,
   frenchMonth,
   frenchMonthShort,
+  setTransport,
   signedAmount,
   statusMessage,
   transactionsExportUrl,
@@ -99,5 +101,26 @@ describe("transactionsExportUrl", () => {
 
   it("exports every month without filters", () => {
     expect(transactionsExportUrl({})).toBe("/api/transactions/export");
+  });
+});
+
+describe("transport seam", () => {
+  afterEach(() => setTransport((path, init) => fetch(path, init)));
+
+  it("sends every request through the installed transport", async () => {
+    const seen: string[] = [];
+    setTransport(async (path) => {
+      seen.push(path);
+      return Response.json([]);
+    });
+    expect(await api.listAccounts()).toEqual([]);
+    expect(seen).toEqual(["/api/accounts"]);
+  });
+
+  it("reports an unreachable backend when the transport rejects", async () => {
+    setTransport(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    await expect(api.listAccounts()).rejects.toMatchObject({ status: 0 });
   });
 });

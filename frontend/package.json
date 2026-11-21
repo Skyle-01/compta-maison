@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:tablet": "node scripts/build-tablet.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run"

@@ -432,10 +432,21 @@ export function statusMessage(status: number): string {
 /** fetch rejected: nothing answered (the browser's own message is English). */
 export const UNREACHABLE = "Serveur injoignable - l'application est-elle démarrée ?";
 
+/** How a request reaches the backend: the one seam of the frontend. The web target keeps `fetch`
+ *  (the dev proxy forwards `/api/*`); the tablet build installs a transport that calls the backend
+ *  running in the page. */
+export type Transport = (path: string, init?: RequestInit) => Promise<Response>;
+
+let transport: Transport = (path, init) => fetch(path, init);
+
+export function setTransport(next: Transport): void {
+  transport = next;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, init);
+    res = await transport(path, init);
   } catch {
     throw new ApiError(0, [UNREACHABLE]);
   }
