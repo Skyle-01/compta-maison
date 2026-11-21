@@ -8,7 +8,7 @@ import { incomeReference } from "./budget";
 export const TARGET_STEP = 5;
 export const DEFAULT_SAVINGS_PERCENT = 10;
 
-const SAVINGS_GROUP = "Épargne";
+export const SAVINGS_GROUP = "Épargne";
 /** Top-level groups that never get a spending target (income, deficit, savings goal). */
 const NO_SPENDING_TARGET = ["Revenus", "Déficit", SAVINGS_GROUP];
 

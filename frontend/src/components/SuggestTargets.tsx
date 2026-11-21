@@ -3,7 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { ALL_MONTHS, api, type AveragePeriod, type Category, type CategoryAverages, errorMessage, formatEuro } from "@/lib/api";
 import { periodSummary } from "@/lib/averages";
-import { DEFAULT_SAVINGS_PERCENT, parsePercent, suggestTargets, TARGET_STEP } from "@/lib/budgetSuggest";
+import {
+  DEFAULT_SAVINGS_PERCENT,
+  parsePercent,
+  SAVINGS_GROUP,
+  suggestTargets,
+  TARGET_STEP,
+} from "@/lib/budgetSuggest";
 
 const PERIODS: { value: AveragePeriod; label: string }[] = [
   { value: "3", label: "3 derniers mois" },
@@ -71,7 +77,7 @@ export default function SuggestTargets({
     });
 
   const lines = suggestion
-    ? [...(suggestion.savingsRow ? [{ ...suggestion.savingsRow, name: "Épargne" }] : []), ...suggestion.rows]
+    ? [...(suggestion.savingsRow ? [{ ...suggestion.savingsRow, name: SAVINGS_GROUP }] : []), ...suggestion.rows]
     : [];
   const toSave = lines.filter((l) => l.proposed !== null && isChecked(l.id, l.kind));
 
@@ -196,7 +202,7 @@ export default function SuggestTargets({
                       </td>
                       <td className="py-1.5">
                         {l.name}
-                        {l.name === "Épargne" && <span className="text-xs text-zinc-500"> (minimum visé)</span>}
+                        {l.name === SAVINGS_GROUP && <span className="text-xs text-zinc-500"> (minimum visé)</span>}
                       </td>
                       <td className="px-2 py-1.5 text-right tabular-nums text-zinc-500">
                         {average !== null ? formatEuro(average) : ""}
