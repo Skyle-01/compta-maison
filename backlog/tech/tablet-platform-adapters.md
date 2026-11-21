@@ -7,7 +7,7 @@ Some desktop features assume a normal browser tab or a data folder. On the table
 ## To do / to investigate
 
 - One adapter per concern, each with a web implementation (unchanged) and a tablet one: data folder gate, download and share, print, file picking.
-- For the first version (read-only views), only the gate and the Aide images are needed. The rest is listed so that nothing is forgotten: downloads and print are the item `tablet-report-and-exports`, file picking is `tablet-load-database`.
+- For the first version (read-only views), only the Aide images are needed: the data folder gate needs no adapter, because `GET /api/data-dir` answers "configured" when the app is created with a database path (spec section 5.5; check `DataDirGate` makes no other call). The rest is listed so that nothing is forgotten: downloads and print are the item `tablet-report-and-exports`, file picking is `tablet-load-database`.
 - Check on the iPad what the home-screen web app really allows (Blob downloads, the share sheet, `window.print()`); do not assume it from Safari.
 
 ## Progress
