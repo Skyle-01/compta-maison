@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
-// COMPTA_TARGET=tablet (npm run build:tablet) builds a static export for the tablet: there is no
+// NEXT_PUBLIC_COMPTA_TARGET=tablet (npm run build:tablet) builds a static export for the tablet: there is no
 // server there, so no rewrite. Any other value is the web app, unchanged.
-const tablet = process.env.COMPTA_TARGET === "tablet";
+const tablet = process.env.NEXT_PUBLIC_COMPTA_TARGET === "tablet";
 
 const nextConfig: NextConfig = tablet
   ? { output: "export" }

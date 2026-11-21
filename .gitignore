@@ -22,3 +22,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+
+# Tablet build cache (downloaded Pyodide wheels)
+/tablet/dist/

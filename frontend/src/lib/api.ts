@@ -1,3 +1,5 @@
+import { workerTransport } from "./tablet/workerTransport";
+
 export interface ImportResult {
   account: string;
   rows_total: number;
@@ -437,7 +439,8 @@ export const UNREACHABLE = "Serveur injoignable - l'application est-elle démarr
  *  running in the page. */
 export type Transport = (path: string, init?: RequestInit) => Promise<Response>;
 
-let transport: Transport = (path, init) => fetch(path, init);
+let transport: Transport =
+  process.env.NEXT_PUBLIC_COMPTA_TARGET === "tablet" ? workerTransport : (path, init) => fetch(path, init);
 
 export function setTransport(next: Transport): void {
   transport = next;

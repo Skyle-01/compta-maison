@@ -1,10 +1,19 @@
-// Builds the static export for the tablet (out/). A script, not an inline variable in package.json,
+// Builds the static export for the tablet (out/) and the files its in-browser backend needs
+// (out/tablet/, see tablet/build-assets.mjs). A script, not an inline variable in package.json,
 // because `VAR=x cmd` does not work in the Windows shell that npm uses.
 import { spawnSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const result = spawnSync("npx", ["next", "build"], {
-  stdio: "inherit",
-  shell: true,
-  env: { ...process.env, COMPTA_TARGET: "tablet" },
+const frontend = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+function run(script, args, env = process.env) {
+  const result = spawnSync(process.execPath, [script, ...args], { cwd: frontend, stdio: "inherit", env });
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}
+
+run(join(frontend, "node_modules", "next", "dist", "bin", "next"), ["build"], {
+  ...process.env,
+  NEXT_PUBLIC_COMPTA_TARGET: "tablet",
 });
-process.exit(result.status ?? 1);
+run(join(frontend, "..", "tablet", "build-assets.mjs"), ["out/tablet"]);
