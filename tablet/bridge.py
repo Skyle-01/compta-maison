@@ -1,9 +1,12 @@
 """Runs inside Pyodide, in the tablet's Web Worker: calls the unchanged backend in-process.
 
 No uvicorn and no socket: a request becomes an ASGI scope handed straight to the FastAPI app.
-`worker.mjs` calls `start` once, then `get` for each request.
+`worker.mjs` calls `start` once, then `get` for each request, and `check_database` on a file the
+owner wants to load.
 """
 
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import anyio.to_thread
@@ -20,6 +23,9 @@ anyio.to_thread.run_sync = _run_inline
 
 _app = None
 _lifespan = None
+
+# Scratch file in Pyodide's in-memory file system where `check_database` builds the reference schema.
+_REFERENCE_DB = "/data/reference.db"
 
 
 async def start(db_path: str) -> None:
@@ -71,3 +77,51 @@ async def get(path: str) -> tuple[int, list[list[str]], bytes]:
 
     await _app(scope, receive, send)
     return status, headers, bytes(body)
+
+
+def _schema(conn: sqlite3.Connection) -> dict[str, list[str]]:
+    """Every table and view with its column names; SQLite's own tables are left out."""
+    names = [
+        row[0]
+        for row in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type IN ('table', 'view') "
+            "AND name NOT LIKE 'sqlite_%' ORDER BY name"
+        )
+    ]
+    return {
+        name: [row[0] for row in conn.execute("SELECT name FROM pragma_table_info(?)", (name,))]
+        for name in names
+    }
+
+
+def check_database(path: str) -> str | None:
+    """None when `path` is a compta database with the schema of this code, else the French reason.
+
+    The reference schema is built by the same `init_db` the app runs at start, so there is no
+    second copy of it to keep in step. A file of another version is refused, never migrated.
+    """
+    try:
+        with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as conn:
+            if conn.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                return "Le fichier de base de données est abîmé. Copiez de nouveau compta.db depuis le PC."
+            found = _schema(conn)
+    except sqlite3.DatabaseError:
+        return "Ce fichier n'est pas une base SQLite. Choisissez le fichier compta.db copié depuis le PC."
+
+    from app.db import init_db
+
+    reference = Path(_REFERENCE_DB)
+    reference.unlink(missing_ok=True)
+    try:
+        init_db(reference)
+        with closing(sqlite3.connect(reference)) as conn:
+            expected = _schema(conn)
+    finally:
+        reference.unlink(missing_ok=True)
+
+    if found != expected:
+        return (
+            "Cette base ne correspond pas à la version de l'application "
+            "(tables ou colonnes différentes). Copiez compta.db depuis un PC où l'application est à jour."
+        )
+    return None

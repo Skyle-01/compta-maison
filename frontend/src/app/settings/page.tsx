@@ -16,6 +16,8 @@ import {
   notifyUncategorizedChanged,
 } from "@/lib/api";
 import SignedAmount from "@/components/SignedAmount";
+import TabletDatabaseSection from "@/components/TabletDatabaseSection";
+import { IS_TABLET } from "@/lib/tablet/target";
 import { ACCOUNT_COLORS } from "@/lib/accountColors";
 import { groupManualTransfers, type ManualTransfer } from "@/lib/manualTransfers";
 
@@ -26,7 +28,7 @@ const SECTIONS = [
   { id: "virements-internes", label: "Virements internes" },
   { id: "virements-manuels", label: "Virements manuels" },
   { id: "sauvegarde", label: "Sauvegarde" },
-  { id: "dossier-donnees", label: "Dossier de données" },
+  { id: "dossier-donnees", label: IS_TABLET ? "Base de la tablette" : "Dossier de données" },
 ] as const;
 
 // scroll-mt keeps a section title clear of the sticky table of contents when jumping to it.
@@ -80,7 +82,7 @@ export default function SettingsPage() {
       <TransferMarkersSection />
       <ManualTransfersSection />
       <BackupSection />
-      <DataDirSection />
+      {IS_TABLET ? <TabletDatabaseSection /> : <DataDirSection />}
     </div>
   );
 }

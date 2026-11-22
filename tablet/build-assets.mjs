@@ -97,6 +97,7 @@ function copyPython(dir) {
 copyPython(join(root, "backend", "app"));
 
 cpSync(join(here, "worker.mjs"), join(outDir, "worker.mjs"));
+cpSync(join(here, "opfs-store.mjs"), join(outDir, "opfs-store.mjs"));
 cpSync(join(here, "bridge.py"), join(outDir, "bridge.py"));
 writeFileSync(
   join(outDir, "manifest.json"),
