@@ -9,6 +9,8 @@ Working notes for every session:
 - The owner runs another project on ports 8000 and 5174: use other ports for any server started here.
 - Read the spec first; do not re-open a decision listed below without a new fact.
 - Facts about iOS and WebKit in the spec come from older OS versions: re-check them on the device.
+- There is no Mac, so no Safari Web Inspector for the iPad: every number from the device must be readable on its screen (`tech/tablet-diagnostics-page`).
+- The desktop check of the whole tablet build is `tablet/check-in-browser.mjs` (headless Edge, demo database); it says nothing about WebKit.
 
 ## Decisions
 
@@ -28,9 +30,11 @@ Working notes for every session:
 
 Order is a suggestion, not a priority. Items marked "later" are listed so that nothing is lost.
 
-First: `tech/tablet-transport-seam`. The technology research is done and its item deleted, the result is spec section 5.
+Done and deleted: the technology research (result in spec section 5) and the transport seam (commit `07602fe`).
 
-Then, with Pyodide as the working stack until the iPad test confirms it: `tech/tablet-backend-in-browser`, `tech/tablet-database-persistence`, `tech/tablet-hosting`, `tech/tablet-data-protection`, `tech/tablet-platform-adapters`, `feat/tablet-installable-app`, `feat/tablet-all-views-landscape`, `feat/tablet-load-database`, `tech/tablet-device-test` (the protocol used by the others), `tech/tablet-ci-target`.
+Open, with Pyodide as the working stack until the iPad test confirms it: `tech/tablet-backend-in-browser`, `tech/tablet-database-persistence`, `tech/tablet-hosting`, `tech/tablet-diagnostics-page`, `tech/tablet-cancelled-downloads`, `tech/tablet-data-protection`, `tech/tablet-platform-adapters`, `feat/tablet-installable-app`, `feat/tablet-all-views-landscape`, `feat/tablet-load-database`, `tech/tablet-device-test` (the protocol used by the others), `tech/tablet-ci-target`.
+
+What blocks the next step: the host for the static files (the owner picks, `tech/tablet-hosting`), then the diagnostics page, then the iPad test with the demo database. Its result is the go or no-go for the stack. The plan is to decide there, before the product work (installable app, landscape views, data protection, guide, CI).
 
 Later: `feat/tablet-report-and-exports`, `feat/tablet-database-backup`, `feat/tablet-edit`, `feat/tablet-sync-and-import`, `feat/tablet-android`.
 
@@ -39,4 +43,5 @@ Later: `feat/tablet-report-and-exports`, `feat/tablet-database-backup`, `feat/ta
 - 2026-11-21: spec written and tuned over two rounds of questions with the owner. Facts checked: one `fetch` seam in `api.ts`; Next rewrite and the Aide route handler need work for a static export; backend is stdlib plus fastapi/pydantic (about 4.4k lines of code); the `casefold` SQLite function has no native-plugin equivalent; IndexedDB must not hold the database; pydantic-core has Pyodide wheels, FastAPI under Pyodide unconfirmed; Tauri 2 and Capacitor need macOS and Xcode for iOS, so they are out on iOS.
 - 2026-11-21: work split into 17 backlog items.
 - 2026-11-21: technology research done (item deleted, result in spec section 5). Recommendation (accepted, see the Decisions): Pyodide in a Worker with the database file in OPFS; fall-back TypeScript on official SQLite WebAssembly (a full fork, the owner's call); Rust rewrite not recommended. Facts that change earlier notes: FastAPI and `pydantic_core` are in the Pyodide 314 distribution; `casefold` is also used in the Python logic, not only in SQL; the 33 routes are sync `def` and need a thread-pool shim; `TestClient` cannot run in Pyodide; Pyodide ships older pydantic, FastAPI and Starlette than the desktop venv. Nothing runs on the iPad yet.
-- 2026-11-22: work is on the branch `feat/tablet-port` (owner's choice, merged to `main` only after the iPad go or no-go). Done: transport seam (`tech/tablet-transport-seam`, commit `07602fe`), Pyodide spike on desktop with parity on 26 GET routes and the Worker in headless Edge (`tech/tablet-backend-in-browser`). Next: find the cause of the intermittent first-load failure, then OPFS storage and the "load a database" screen, then the iPad test page and the hosting choice.
+- 2026-11-22: work is on the branch `feat/tablet-port` (owner's choice, merged to `main` only after the iPad go or no-go). Done: the transport seam (commit `07602fe`), the Pyodide backend in a Worker with parity on 26 GET routes and the 11 pages opening in headless Edge (`de2c99a`), the database kept in OPFS and loaded from a screen (`870525f`).
+- 2026-11-22: backlog refreshed. Transport seam item deleted (done; the web target was checked unchanged: lint, vitest, build, and the 11 pages plus a real write in headless Edge on `next start` with a demo backend on other ports). New items: `tech/tablet-diagnostics-page` (numbers on the iPad screen, no Mac) and `tech/tablet-cancelled-downloads` (Chromium cancels downloads after a reload, worked around by retries). Open questions are recorded where they belong: host and sub-folder base path in `tech/tablet-hosting`, the library-version job and Python 3.14 in `tech/tablet-ci-target`, the iPad protocol in `tech/tablet-device-test`.

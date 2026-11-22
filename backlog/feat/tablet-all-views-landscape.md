@@ -2,7 +2,7 @@
 
 ## Context
 
-First real use (owner): consult every view, which is what the app is for. Same features as the web app in the end, starting read-only. Landscape only. The UI is desktop-only today, checked at about 1400 px; an iPad Pro 11-inch 2nd generation is about 1194 x 834 CSS px in landscape (from memory, to check on the device). The 12 pages are listed in `frontend/src/app` and described in `.claude/rules/frontend-pages.md`. Depends on `tablet-transport-seam`. Umbrella: `backlog/feat/tablet-port.md`.
+First real use (owner): consult every view, which is what the app is for. Same features as the web app in the end, starting read-only. Landscape only. The UI is desktop-only today, checked at about 1400 px; an iPad Pro 11-inch 2nd generation is about 1194 x 834 CSS px in landscape (from memory, to check on the device). The 12 pages are listed in `frontend/src/app` and described in `.claude/rules/frontend-pages.md`. Depends on the tablet build (`npm run build:tablet`, done). Umbrella: `backlog/feat/tablet-port.md`.
 
 ## To do / to investigate
 
@@ -13,3 +13,4 @@ First real use (owner): consult every view, which is what the app is for. Same f
 - Desktop behaviour unchanged: vitest, lint and build green. A new vitest file for any new pure helper, per project rule.
 
 ## Progress
+- 2026-11-22: all 11 pages open with data at 1194 x 834 in headless Edge (`tablet/check-in-browser.mjs`), the Nav and every page render without an error message. Not done: the layout itself has not been looked at (nothing cut off, tap targets, the Nav on one line), no write control is hidden yet (the transport only answers a non-GET with a French refusal, so a button that writes shows that message), and nothing was seen on the iPad.
