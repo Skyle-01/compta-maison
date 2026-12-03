@@ -11,6 +11,9 @@ Tous les changements notables de compta-maison sont notés ici. Le format suit [
   - Enregistrer un compte importe aussitôt les relevés déjà déposés qui le désignent désormais.
 - Importer : un relevé ignoré dit pourquoi et, si son compte n'existe pas encore, propose de le créer.
 - À classer : une opération qui ressemble à un virement, sans opération correspondante sur un autre compte, explique comment la rattacher.
+- Le mois :
+  - « Où part l'argent » rappelle sous chaque catégorie les descriptions de ses plus grosses dépenses.
+  - Le détail par catégorie, le rapport PDF et la page pour téléphone affichent la description de chaque opération.
 
 ### Corrigé
 

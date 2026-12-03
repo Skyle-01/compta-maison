@@ -1,4 +1,5 @@
 import AccountDot from "@/components/AccountDot";
+import OperationNote from "@/components/OperationNote";
 import SignedAmount from "@/components/SignedAmount";
 import { type Account, type CategoryNode, formatEuro, type Transaction, treeLabel } from "@/lib/api";
 import { dayMonth, splitNote } from "@/lib/report";
@@ -35,7 +36,7 @@ export default function TreeRows({
             <td className="pr-2" style={{ paddingLeft: (depth + 1) * 16 }}>
               <AccountDot accounts={accounts} code={t.account_id} />
               <span className="mr-2 tabular-nums text-zinc-500">{dayMonth(t.date_valeur)}</span>
-              {t.libelle}
+              {t.libelle} <OperationNote note={t.note} />
               {split && <span className="ml-2 text-zinc-500">({split})</span>}
             </td>
             <td className="px-1.5 text-right tabular-nums whitespace-nowrap">

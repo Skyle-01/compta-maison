@@ -154,6 +154,12 @@ describe("buildMobileReport", () => {
     expect(buildMobileReport(input(true))).toContain("MARCHE");
   });
 
+  it("shows an operation's note after its label", () => {
+    const noted = { ...report("2026-08"), operations: new Map([[leaf, [{ ...operation, note: "Pulls <x>" }]]]) };
+    const html = buildMobileReport({ ...input(true, ["2026-08"]), reports: [noted] });
+    expect(html).toContain("- Pulls &lt;x&gt;");
+  });
+
   it("warns about unclassed operations and flags the month still filling", () => {
     const html = plain(buildMobileReport({ ...input(false, ["2026-09"]), reports: [report("2026-09")] }));
     expect(html).toContain("2 opérations du mois ne sont pas encore classées");

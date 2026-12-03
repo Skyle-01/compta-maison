@@ -219,7 +219,9 @@ function treeHtml(node: CategoryNode, depth: number, operations: Map<CategoryNod
       const split = splitNote(t);
       return `<div class="op" style="padding-left:${(depth + 1) * 0.875}rem"><span><span class="d">${esc(dayMonth(t.date_valeur))}</span>${esc(
         t.libelle,
-      )}${t.account_id ? `<span class="acc">${esc(t.account_id)}</span>` : ""}${
+      )}${t.note?.trim() ? ` <i class="muted">- ${esc(t.note.trim())}</i>` : ""}${
+        t.account_id ? `<span class="acc">${esc(t.account_id)}</span>` : ""
+      }${
         split ? ` <span class="muted">(${esc(split)})</span>` : ""
       }</span><span class="amt ${t.credit > 0 ? "good" : "bad"}">${esc(formatEuro(signedAmount(t)))}</span></div>`;
     })

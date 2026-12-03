@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AccountDot from "@/components/AccountDot";
+import OperationNote from "@/components/OperationNote";
 import SignedAmount from "@/components/SignedAmount";
 import { formatEuro, frenchDate, type Account, type Transaction, type TransferMode } from "@/lib/api";
 
@@ -108,7 +109,7 @@ export default function TransactionRow({
                 ⚙
               </span>
             ) : null}
-            {tx.note && <span className="text-xs italic text-zinc-500">- {tx.note}</span>}
+            <OperationNote note={tx.note} className="text-xs" />
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-2">

@@ -15,6 +15,7 @@ import {
   monthFigures,
   netOfRefunds,
   notable,
+  operationsByCategory,
   partialInReport,
   partialNote,
   exportLink,
@@ -24,6 +25,7 @@ import {
   reportSummaryParts,
   reportTitle,
   splitNote,
+  spendingNotes,
   STATEMENT_MONTHS,
   statementMonths,
   treeLeaves,
@@ -355,6 +357,48 @@ describe("treeLeaves", () => {
 
   it("shortens an operation's date to its day and month", () => {
     expect(dayMonth("2026-08-07")).toBe("07/08");
+  });
+});
+
+describe("operationsByCategory", () => {
+  const cat = (id: number | null, children: CategoryNode[] = []): CategoryNode => ({
+    id,
+    name: String(id),
+    credit: 0,
+    debit: 1,
+    balance: -1,
+    children,
+  });
+
+  it("gathers a group's leaves, an operation split across two of them once", () => {
+    const [a, b] = [cat(2), cat(3)];
+    const root = cat(null, [cat(1, [a, b])]);
+    const byLeaf = new Map([
+      [a, [{ id: 10 }, { id: 11 }]],
+      [b, [{ id: 11 }]],
+    ]);
+    const found = operationsByCategory(root, byLeaf);
+    expect(found.get(1)?.map((t) => t.id)).toEqual([10, 11]);
+    expect(found.get(3)?.map((t) => t.id)).toEqual([11]);
+    expect(found.has(0)).toBe(false);
+  });
+});
+
+describe("spendingNotes", () => {
+  const op = (debit: number, note: string | null = null) => ({ debit, note });
+
+  it("names the largest noted debits, counts a shared note, then the others", () => {
+    const ops = [op(5, "Resto"), op(40, "Pulls"), op(8, "Resto"), op(3), op(0, "remboursé"), op(12, " ")];
+    expect(spendingNotes(ops)).toBe("Pulls · Resto ×2 · + 2 autres opérations");
+  });
+
+  it("keeps at most three notes", () => {
+    const ops = [op(4, "A"), op(3, "B"), op(2, "C"), op(1, "D")];
+    expect(spendingNotes(ops)).toBe("A · B · C · + 1 autre opération");
+  });
+
+  it("is null without a noted debit", () => {
+    expect(spendingNotes([op(10), op(0, "remboursé")])).toBeNull();
   });
 });
 

@@ -1,13 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api, errorMessage, formatEuro, type CategoryAverages } from "@/lib/api";
+import { api, errorMessage, formatEuro, type CategoryAverages, type Transaction } from "@/lib/api";
 import { highlight } from "@/components/tableStyles";
-import { breakdown, cell, REPORT_AVERAGE, type BreakdownLine } from "@/lib/report";
+import { breakdown, cell, REPORT_AVERAGE, spendingNotes, type BreakdownLine } from "@/lib/report";
 
-/** One line: name with its average and target under it, the month's amount, and (categories only) a
- *  neutral bar scaled to the largest category. */
-function Line({ line, max, bar }: { line: BreakdownLine; max: number; bar: boolean }) {
+/** One line: name with its average and target under it, then the notes of its largest operations,
+ *  the month's amount, and (categories only) a neutral bar scaled to the largest category. */
+function Line({
+  line,
+  max,
+  bar,
+  operations,
+}: {
+  line: BreakdownLine;
+  max: number;
+  bar: boolean;
+  operations: Map<number, Transaction[]> | null;
+}) {
+  const notes = spendingNotes(operations?.get(line.id) ?? []);
   const detail = [
     line.average === null ? null : `moyenne ${formatEuro(line.average)}`,
     line.target === null ? null : `objectif ${formatEuro(line.target)}`,
@@ -20,6 +31,7 @@ function Line({ line, max, bar }: { line: BreakdownLine; max: number; bar: boole
       <div className="min-w-0">
         <div className={bar ? "font-medium" : "text-zinc-700"}>{line.name}</div>
         {detail && <div className="text-xs text-zinc-500">{detail}</div>}
+        {notes && <div className="text-xs italic text-zinc-500">{notes}</div>}
       </div>
       <div className={`tabular-nums ${highlight(line.tone)}`}>{cell(line.month)}</div>
       {bar && (
@@ -32,8 +44,15 @@ function Line({ line, max, bar }: { line: BreakdownLine; max: number; bar: boole
 }
 
 /** « Où part l'argent »: the month's spending per top-level category, largest first, each unfolding
- *  to its sub-categories (the same lines as the reports, `report.ts::breakdown`). */
-export default function SpendingBreakdown({ month }: { month: string }) {
+ *  to its sub-categories (the same lines as the reports, `report.ts::breakdown`), with the notes of
+ *  their operations (`operations` by category id, null while the page loads them). */
+export default function SpendingBreakdown({
+  month,
+  operations,
+}: {
+  month: string;
+  operations: Map<number, Transaction[]> | null;
+}) {
   const [loaded, setLoaded] = useState<{ month: string; avg: CategoryAverages } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -72,7 +91,7 @@ export default function SpendingBreakdown({ month }: { month: string }) {
             {groups.map((g) =>
               g.leaves.length === 0 ? (
                 <div key={g.id} className="border-b border-zinc-100">
-                  <Line line={g} max={max} bar />
+                  <Line line={g} max={max} bar operations={operations} />
                 </div>
               ) : (
                 <details key={g.id} className="group border-b border-zinc-100">
@@ -85,13 +104,13 @@ export default function SpendingBreakdown({ month }: { month: string }) {
                         ▸
                       </span>
                       <span className="min-w-0 flex-1">
-                        <Line line={g} max={max} bar />
+                        <Line line={g} max={max} bar operations={operations} />
                       </span>
                     </span>
                   </summary>
                   <div className="mb-1 ml-4 border-l border-zinc-100 pl-3">
                     {g.leaves.map((l) => (
-                      <Line key={l.id} line={l} max={max} bar={false} />
+                      <Line key={l.id} line={l} max={max} bar={false} operations={operations} />
                     ))}
                   </div>
                 </details>

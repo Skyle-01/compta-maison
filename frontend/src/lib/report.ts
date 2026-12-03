@@ -6,6 +6,7 @@ import {
   type CategoryNode,
   type Dashboard,
   type MonthTotals,
+  type Transaction,
   formatEuro,
   frenchMonth,
 } from "./api";
@@ -410,6 +411,42 @@ export function treeLeaves(root: CategoryNode): CategoryNode[] {
   const walk = (n: CategoryNode): CategoryNode[] =>
     n.children.filter(active).flatMap((c) => (c.children.length === 0 ? [c] : walk(c)));
   return walk(root);
+}
+
+/** The operations under each category of the tree (a group gathers its leaves', each once), by
+ *  category id, from the operations listed per leaf (`listLeafOperations`). */
+export function operationsByCategory<T extends Pick<Transaction, "id">>(
+  root: CategoryNode,
+  byLeaf: Map<CategoryNode, T[]>,
+): Map<number, T[]> {
+  const result = new Map<number, T[]>();
+  const walk = (n: CategoryNode): T[] => {
+    const ops = n.children.length === 0 ? (byLeaf.get(n) ?? []) : n.children.flatMap(walk);
+    const unique = [...new Map(ops.map((t) => [t.id, t])).values()];
+    if (n.id !== null) result.set(n.id, unique);
+    return unique;
+  };
+  walk(root);
+  return result;
+}
+
+/** What the notes say about a category's spending, for « Où part l'argent »: the distinct notes of
+ *  its debits, largest debit first, at most `max` (« Resto ×3 » when several share one), then how many
+ *  debits are left unnamed. Null when no debit carries a note. */
+export function spendingNotes(ops: Pick<Transaction, "debit" | "note">[], max = 3): string | null {
+  const debits = ops.filter((t) => t.debit > 0).sort((a, b) => b.debit - a.debit);
+  const counts = new Map<string, number>();
+  for (const t of debits) {
+    const note = t.note?.trim();
+    if (note && (counts.has(note) || counts.size < max)) counts.set(note, (counts.get(note) ?? 0) + 1);
+  }
+  if (counts.size === 0) return null;
+  const named = [...counts.values()].reduce((sum, n) => sum + n, 0);
+  const others = debits.length - named;
+  return [
+    ...[...counts].map(([note, n]) => (n > 1 ? `${note} ×${n}` : note)),
+    ...(others > 0 ? [`+ ${others} autre${others > 1 ? "s" : ""} opération${others > 1 ? "s" : ""}`] : []),
+  ].join(" · ");
 }
 
 /** "2026-08-07" -> "07/08": an operation's day in the one-month report. */

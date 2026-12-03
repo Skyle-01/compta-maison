@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import HelpLink from "@/components/HelpLink";
 import Link from "next/link";
 import AccountDot from "@/components/AccountDot";
+import OperationNote from "@/components/OperationNote";
 import {
   errorMessage,
   type Account,
@@ -27,7 +28,7 @@ import SignedAmount from "@/components/SignedAmount";
 import SpendingBreakdown from "@/components/SpendingBreakdown";
 import { CARD_TEXT } from "@/components/tableStyles";
 import { moneyFlow } from "@/lib/moneyFlow";
-import { exportLink, reportCards, treeLeaves, type ReportCard } from "@/lib/report";
+import { exportLink, operationsByCategory, reportCards, treeLeaves, type ReportCard } from "@/lib/report";
 import { useAccounts } from "@/lib/useAccounts";
 import { useMonthDashboard } from "@/lib/useMonthDashboard";
 
@@ -162,7 +163,8 @@ function TreeNode({
           <div className="flex min-w-0 flex-1 justify-between border-b border-zinc-50 py-0.5">
             <span className="min-w-0 truncate pr-2">
               <AccountDot accounts={accounts} code={t.account_id} />
-              <span className="text-zinc-500">{frenchDate(t.date_valeur)}</span> {t.libelle}
+              <span className="text-zinc-500">{frenchDate(t.date_valeur)}</span> {t.libelle}{" "}
+              <OperationNote note={t.note} />
             </span>
             <SignedAmount tx={t} />
           </div>
@@ -275,7 +277,10 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <SpendingBreakdown month={month} />
+      <SpendingBreakdown
+        month={month}
+        operations={shown?.byLeaf ? operationsByCategory(data.by_category, shown.byLeaf) : null}
+      />
 
       <section>
         <h2 className="mb-3 font-semibold">Flux d’argent</h2>
