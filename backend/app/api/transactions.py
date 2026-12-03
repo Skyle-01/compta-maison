@@ -8,7 +8,7 @@ from app.api.categories import csv_response, reject_group_target
 from app.api.deps import AccountFilter, DbPath
 from app.core.categorize import apply_rules_in
 from app.core.config_export import category_paths
-from app.core.transfers import pair_manually, set_transfer_mode, transfer_candidates
+from app.core.transfers import pair_manually, set_transfer_mode, transfer_candidates, transfer_like
 from app.core.triage import conflicted_operations, uncategorized_groups
 from app.db import connect, deposit_match_clause, euros, real_flow_clause, to_cents
 from app.schemas import (
@@ -179,6 +179,7 @@ def list_uncategorized_groups(
     groups = uncategorized_groups(db_path, month, account)
     ids = [i for g in groups for i in g.transaction_ids]
     candidates = transfer_candidates(db_path, ids)
+    legs = transfer_like(db_path, ids)
     partner_ids = {p for partners in candidates.values() for p in partners}
     by_id = {t.id: t for t in _load(db_path, [*ids, *partner_ids])}
     return [
@@ -199,6 +200,7 @@ def list_uncategorized_groups(
                 for i in g.transaction_ids
                 for p in candidates.get(i, [])
             ],
+            transfer_like=any(i in legs for i in g.transaction_ids),
         )
         for g in groups
     ]

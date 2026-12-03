@@ -196,6 +196,17 @@ def _legs(conn: sqlite3.Connection, amount_col: str, markers: Sequence[str]) -> 
     return legs
 
 
+def transfer_like(db_path: Path, ids: Collection[int]) -> set[int]:
+    """The `ids` that look like a transfer leg (a marker or another account's name in the label, see
+    _legs), whether or not an operation of another account could be their other leg."""
+    wanted = set(ids)
+    with connect(db_path) as conn:
+        markers = effective_markers(conn)
+        return {
+            leg.id for column in ("debit_cents", "credit_cents") for leg in _legs(conn, column, markers)
+        } & wanted
+
+
 def transfer_candidates(db_path: Path, ids: Collection[int]) -> dict[int, list[int]]:
     """For each of `ids` that could be a transfer leg, the operations that could be its other leg,
     likeliest first (best `agreement`, then closest date): the tests of automatic pairing (_legs,

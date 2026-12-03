@@ -192,6 +192,9 @@ class UncategorizedGroup(BaseModel):
     transfer_candidates: list[TransferCandidate] = Field(
         description="Possible other legs of the group's operations, likeliest first per operation"
     )
+    transfer_like: bool = Field(
+        description="True when an operation looks like a transfer leg (marker or account name in its label)"
+    )
 
 
 class TransferPairIn(BaseModel):

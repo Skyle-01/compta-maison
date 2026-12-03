@@ -18,6 +18,7 @@ The invariants (what a transfer is, manual decisions) are in `.claude/CLAUDE.md`
 - A candidate is excluded when a label names accounts that exclude the other leg's, else scored by `agreement` (how many of the two labels name the other leg's account, 0-2). A leg picks, among the best-scored free candidates, the closest-dated one, **unless** they span several `(account_id, triage.label_key)` classes (the tenant's rent vs your own transfer, same day and amount): then it is ambiguous and stays unpaired for a manual pair.
 - A pair forms when each leg is the other's pick, in rounds until stable (independent of import order); each leg used once.
 - Markers: case-insensitive **prefix** match on the stripped label (unlike rules); `*` = any label (legacy amount+date pairing); empty table = `DEFAULT_TRANSFER_MARKERS` (`VIR`).
+- `transfer_like` (for « À classer », `UncategorizedGroup.transfer_like`): the operations `_legs` keeps (marker or account name in the label), with or without a candidate.
 - `transfer_candidates` (for « À classer »): per operation, the possible other legs under the same tests (eligible label, same amount, other account, window, no contradiction, neither leg already a transfer nor `kind_manual`) without requiring a unique match, best `agreement` then closest date first.
 
 ## Triage (`core/triage.py`, `GET /api/transactions/uncategorized-groups?month=&account=`)

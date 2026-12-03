@@ -10,6 +10,7 @@ Tous les changements notables de compta-maison sont notés ici. Le format suit [
   - Le code d'un compte peut être changé ; l'ancien code reste reconnu dans les noms de relevés.
   - Enregistrer un compte importe aussitôt les relevés déjà déposés qui le désignent désormais.
 - Importer : un relevé ignoré dit pourquoi et, si son compte n'existe pas encore, propose de le créer.
+- À classer : une opération qui ressemble à un virement, sans opération correspondante sur un autre compte, explique comment la rattacher.
 
 ### Corrigé
 

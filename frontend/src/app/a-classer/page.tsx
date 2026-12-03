@@ -37,7 +37,7 @@ import GroupSummary from "./GroupSummary";
 import RuleConflicts from "./RuleConflicts";
 import OperationsTable from "./OperationsTable";
 import Shortcuts from "./Shortcuts";
-import TransferCandidates from "./TransferCandidates";
+import TransferCandidates, { NoTransferPartner } from "./TransferCandidates";
 
 const UNDO_DELAY_MS = 8000;
 const MAX_RESULTS = 8;
@@ -442,8 +442,10 @@ export default function TriagePage() {
                         onToggleOrder={() => setOldestFirst((v) => !v)}
                       />
                     )}
-                    {g.transfer_candidates.length > 0 && (
+                    {g.transfer_candidates.length > 0 ? (
                       <TransferCandidates group={g} accounts={accounts} busy={busy} onPair={pair} />
+                    ) : (
+                      g.transfer_like && <NoTransferPartner />
                     )}
                   </div>
                 )}

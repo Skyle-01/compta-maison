@@ -218,6 +218,8 @@ export interface UncategorizedGroup {
   suggestion: CategorySuggestion | null;
   /** Possible other legs of the group's operations, likeliest first per operation. */
   transfer_candidates: TransferCandidate[];
+  /** An operation looks like a transfer leg (a marker or an account name in its label). */
+  transfer_like: boolean;
 }
 
 /** An operation that could be the other leg of a transfer with `transaction_id`. */

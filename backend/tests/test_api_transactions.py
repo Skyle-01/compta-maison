@@ -243,6 +243,20 @@ class TestTriage:
             ("VIR INST LOCATAIRE DUPONT", [])
         ]
 
+    def test_groups_say_when_they_look_like_a_transfer(self, db, client):
+        import_rows(
+            db,
+            ("2026-09-03", "2026-09-03", "VIR vers UN COMPTE SANS RELEVE", 570, 0, "PERSO"),
+            ("2026-09-03", "2026-09-03", "CARTE BOULANGERIE", 5, 0, "PERSO"),
+        )
+        groups = client.get("/api/transactions/uncategorized-groups").json()
+        assert {
+            g["transactions"][0]["libelle"]: (g["transfer_like"], g["transfer_candidates"]) for g in groups
+        } == {
+            "VIR vers UN COMPTE SANS RELEVE": (True, []),
+            "CARTE BOULANGERIE": (False, []),
+        }
+
     def test_triage_account_filter_keeps_transfer_partners_of_other_accounts(self, db, client):
         import_rows(
             db,

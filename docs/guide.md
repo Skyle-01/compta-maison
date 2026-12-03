@@ -94,7 +94,7 @@ En haut à droite, le mois (avec « Tous les mois ») et le compte limitent les 
 - Au clavier : ↑/↓ changent de groupe, Entrée choisit la catégorie proposée (la suggestion, ou le résultat surligné), une seconde Entrée valide, Alt+M bascule règle / manuel, Échap efface la saisie, puis le choix.
 - « Annuler » (8 secondes, ou Alt+Z) défait le dernier classement.
 - **Conflit de règles** : en tête de page, les opérations qui correspondent à des règles de catégories différentes. Elles restent sans catégorie (l'application ne choisit pas). Chacune liste les règles en cause, avec un lien vers la recherche de la règle dans « Catégories » pour la corriger, et un sélecteur pour la classer à la main. Lors de la création d'une règle, l'aperçu annonce « N opérations correspondent aussi à la règle X (catégorie Y) » quand elle créerait un conflit.
-- « Virement interne ? » propose d'associer l'opération à son pendant sur un autre compte.
+- « Virement interne ? » propose d'associer l'opération à son pendant sur un autre compte. Quand une opération ressemble à un virement mais qu'aucun autre compte n'a d'opération correspondante, une ligne explique quoi faire : importer le relevé de l'autre compte, ou, pour un compte sans relevé, lui donner un motif de dépôt dans Réglages.
 - Le compteur à côté de l'onglet « À classer » indique combien d'opérations restent, tous mois et tous comptes confondus.
 - Le compte des opérations listées (celles d'un groupe, les virements possibles, les conflits de règles) est précédé de la pastille de sa couleur.
 

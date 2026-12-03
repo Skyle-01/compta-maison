@@ -1,6 +1,28 @@
+import Link from "next/link";
 import AccountDot from "@/components/AccountDot";
 import SignedAmount from "@/components/SignedAmount";
 import { type Account, frenchDate, type Transaction, type UncategorizedGroup } from "@/lib/api";
+
+const LINK = "text-zinc-600 underline hover:text-zinc-900";
+
+/** Shown when the active group looks like a transfer but no operation of another account could be
+ *  its other leg: the ways to give it one, rather than a category. */
+export function NoTransferPartner() {
+  return (
+    <p className="text-xs text-zinc-500">
+      Virement vers un de vos comptes ? Aucune opération correspondante sur un autre compte. Importez le
+      relevé de ce compte (
+      <Link href="/import" className={LINK}>
+        Importer
+      </Link>
+      ) ; s&apos;il n&apos;a pas de relevé, donnez-lui un motif de dépôt (
+      <Link href="/settings#comptes" className={LINK}>
+        Réglages
+      </Link>
+      ). L&apos;opération ne sera alors plus à classer.
+    </p>
+  );
+}
 
 /** The active group's possible internal transfers: one line per (operation, partner) pair. */
 export default function TransferCandidates({
