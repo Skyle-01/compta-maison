@@ -4,6 +4,10 @@ Tous les changements notables de compta-maison sont notés ici. Le format suit [
 
 ## [Non publié]
 
+### Corrigé
+
+- Règles : la liste des catégories d'une règle n'est plus coupée quand peu de règles sont affichées.
+
 ## [0.3.0] - 2026-11-21
 
 ### Ajouté

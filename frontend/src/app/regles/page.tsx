@@ -237,7 +237,7 @@ export default function RulesPage() {
         {withProblem > 0 && `, ${withProblem} avec un problème`}. Les nombres d&apos;opérations portent sur tous les mois.
       </p>
 
-      <div className="divide-y divide-zinc-100 overflow-hidden rounded-lg border border-zinc-200 bg-white text-sm">
+      <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200 bg-white text-sm [&>*:first-child]:rounded-t-lg [&>*:last-child]:rounded-b-lg">
         {loaded === null && !error ? (
           <p className="px-3 py-2 text-zinc-500">Chargement…</p>
         ) : rules.length === 0 ? (
