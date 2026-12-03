@@ -164,3 +164,13 @@ class TestAccountsApi:
         assert client.post("/api/imports/inputs").json()["rows_new"] == 0
         assert _put(client, "NEUF").json()["rows_new"] == 1
         assert _put(client, "NEUF").json()["rows_new"] == 0
+
+    def test_invalid_profiles_file_refuses_the_save_and_changes_nothing(self, client, tmp_path):
+        config = tmp_path / "config"
+        config.mkdir()
+        (config / "bank_profiles.toml").write_text("[[profile]]\nname = 'incomplet'\n", encoding="utf-8")
+        before = client.get("/api/accounts").json()
+        resp = _put(client, "NEUF")
+        assert resp.status_code == 500
+        assert "bank_profiles.toml invalide" in resp.json()["detail"][0]
+        assert client.get("/api/accounts").json() == before
