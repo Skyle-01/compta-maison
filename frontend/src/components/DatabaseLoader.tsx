@@ -11,21 +11,37 @@ export default function DatabaseLoader({ replacing }: { replacing: boolean }) {
   const [error, setError] = useState<string | null>(null);
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = ""; // choosing the same file again must fire a new change
+    const input = e.target;
+    const file = input.files?.[0];
     if (!file) return;
-    if (
-      replacing &&
-      !confirm(
-        "Remplacer la base de la tablette par ce fichier ? Les données actuellement sur la tablette seront perdues. Le PC n'est pas touché.",
-      )
-    ) {
-      return;
-    }
     setBusy(true);
     setError(null);
+    // Read the file before anything else: Safari stops giving a picked file about a minute
+    // after the choice, and the confirmation below can wait longer than that.
+    let bytes: Uint8Array;
     try {
-      await loadDatabase(file);
+      bytes = new Uint8Array(await file.arrayBuffer());
+    } catch {
+      setError("Le fichier n'a pas pu être lu. Choisissez-le de nouveau.");
+      setBusy(false);
+      return;
+    } finally {
+      input.value = ""; // choosing the same file again must fire a new change
+    }
+    try {
+      if (
+        replacing &&
+        !confirm(
+          "Remplacer la base de la tablette par ce fichier ? Les données actuellement sur la tablette seront perdues. Le PC n'est pas touché.",
+        )
+      ) {
+        setBusy(false);
+        return;
+      }
+      await loadDatabase(bytes);
+      // Ask the browser to keep the database when storage runs short. It may refuse: the
+      // diagnostics page shows the answer, and the PC keeps the reference copy either way.
+      await navigator.storage?.persist?.().catch(() => false);
       window.location.reload();
     } catch (err) {
       setError(errorMessage(err));

@@ -5,16 +5,19 @@
 // work on Safari. So a new database is written under a new name, read back, and only then made
 // current by rewriting a tiny pointer file; the old file is deleted last. A crash at any step
 // leaves the previous database whole (and at worst an orphan file, removed by the next save).
+// The pointer is overwritten in one write and never emptied first: every database name has the
+// same length, so there is no moment where it reads as "no database".
 
-const POINTER_FILE = "current-database.txt";
-const DATABASE_PREFIX = "compta-";
+// Exported for the desktop check, which plants a stored database of another version.
+export const POINTER_FILE = "current-database.txt";
+export const DATABASE_PREFIX = "compta-";
 
 async function writeWholeFile(dir, name, bytes) {
   const handle = await dir.getFileHandle(name, { create: true });
   const access = await handle.createSyncAccessHandle();
   try {
-    access.truncate(0);
     access.write(bytes, { at: 0 });
+    access.truncate(bytes.length);
     access.flush();
   } finally {
     access.close();

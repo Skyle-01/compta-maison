@@ -5,7 +5,8 @@
 //               { id, kind: "status" }                      is a database loaded?
 //               { id, kind: "load-database", bytes }        check a file, then make it the database
 // Messages out: { id, status, headers, body }               the response to a GET
-//               { id, hasDatabase }                         the answer to a status
+//               { id, hasDatabase, problem? }               the answer to a status (problem: the French
+//                                                           reason why the stored database cannot be used)
 //               { id, loaded: true }                        the database was loaded
 //               { id, error: { code, message } }            the request failed (message in French)
 //               { timings }                                 once, when the backend is up (milliseconds)
@@ -99,6 +100,11 @@ async function startBackend() {
   }
   const { py, bridge, timings, lap } = await getRuntime();
   py.FS.writeFile(DATABASE_PATH, database);
+  // The stored file was checked when it was loaded, but the app may have been updated since:
+  // a database of another version is refused here too, never run under the new code.
+  const problem = bridge.check_database(DATABASE_PATH);
+  lap("check");
+  if (problem) throw new RequestError("invalid-database", problem);
   await bridge.start(DATABASE_PATH);
   lap("backend");
   if (retries) timings.retries = retries;
@@ -130,11 +136,23 @@ const backend = startBackend();
 // An unhandled rejection of the start would only be logged: each request reports it itself.
 backend.catch(() => {});
 
+/** Is there a database the app can use? Waits for the start, which is what checks the stored file. */
+async function databaseStatus() {
+  if (!(await hasDatabase())) return { hasDatabase: false };
+  try {
+    await backend;
+  } catch (e) {
+    if (e instanceof RequestError && e.code === "invalid-database") return { hasDatabase: false, problem: e.message };
+    // Any other failure of the start is not about the database: the pages report it.
+  }
+  return { hasDatabase: true };
+}
+
 onmessage = async ({ data }) => {
   const { id, kind } = data;
   try {
     if (kind === "status") {
-      postMessage({ id, hasDatabase: await hasDatabase() });
+      postMessage({ id, ...(await databaseStatus()) });
     } else if (kind === "load-database") {
       await loadDatabase(data.bytes);
       postMessage({ id, loaded: true });

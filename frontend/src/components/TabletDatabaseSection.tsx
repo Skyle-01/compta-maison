@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import DatabaseLoader from "@/components/DatabaseLoader";
 import { IS_TABLET } from "@/lib/tablet/target";
 
@@ -15,6 +16,11 @@ export default function TabletDatabaseSection() {
         choisissez-le ici : la base actuelle de la tablette est remplacée.
       </p>
       <DatabaseLoader replacing />
+      <p>
+        <Link href="/diagnostic" className="text-sm text-zinc-600 underline hover:text-zinc-900">
+          Diagnostic de la tablette
+        </Link>
+      </p>
     </section>
   );
 }

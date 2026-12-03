@@ -14,9 +14,11 @@ import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, extname, join, normalize } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
+import { DATABASE_PREFIX, POINTER_FILE } from "./opfs-store.mjs";
+import { staticHandler } from "./static-server.mjs";
 
 const demoDb = process.argv[2];
 if (!demoDb) throw new Error("Usage: node tablet/check-in-browser.mjs <demo.db>");
@@ -25,11 +27,6 @@ const outDir = join(dirname(scriptPath), "..", "frontend", "out");
 const EDGE = process.env.COMPTA_EDGE ?? "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const WEB_PORT = 3100;
 const PAGES = ["/", "/budget", "/statistiques", "/transactions", "/a-classer", "/categories", "/regles", "/import", "/export", "/settings", "/aide"];
-const TYPES = {
-  ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
-  ".png": "image/png", ".txt": "text/plain", ".ico": "image/x-icon", ".json": "application/json",
-  ".wasm": "application/wasm", ".zip": "application/zip", ".whl": "application/octet-stream", ".py": "text/x-python",
-};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // What went wrong on the way, printed only when a check fails.
@@ -42,25 +39,8 @@ const timeline = [];
 const t0 = performance.now();
 const stamp = (text) => timeline.push(`${String(Math.round(performance.now() - t0)).padStart(6)} ms  ${text}`);
 
-// Static server: the export as a free static host would serve it.
-const server = createServer((req, res) => {
-  res.on("close", () => {
-    if (!res.writableFinished) serverEvents.push(`aborted by the client: ${req.url}`);
-  });
-  const path = normalize(decodeURIComponent(req.url.split("?")[0]));
-  for (const candidate of [path, path + ".html", join(path, "index.html")]) {
-    try {
-      const body = readFileSync(join(outDir, candidate));
-      res.writeHead(200, { "Content-Type": TYPES[extname(candidate)] ?? "application/octet-stream" });
-      return res.end(body);
-    } catch {
-      // try the next candidate
-    }
-  }
-  serverEvents.push(`404 ${req.url}`);
-  res.writeHead(404);
-  res.end("not found");
-});
+// Static server: the export as the PC serves it to the tablet.
+const server = createServer(staticHandler(outDir, (event) => serverEvents.push(event)));
 server.on("clientError", (err) => serverEvents.push(`client error: ${err.code}`));
 server.listen(WEB_PORT, "127.0.0.1");
 
@@ -194,6 +174,10 @@ check("a file that is not SQLite is refused", (await waitFor("document.body.inne
 await pickFile(wrongSchema);
 check("a SQLite file of another schema is refused", (await waitFor("document.body.innerText.includes('ne correspond pas à la version')", 60000)) !== null);
 check("the refused files were not stored: the loading screen stays", (await evaluate(LOADING_SCREEN)) === true);
+await open("/diagnostic");
+check("no database: the diagnostics page opens and says so", (await waitFor("document.body.innerText.includes('Chargée : non')", 60000)) !== null);
+await open("/");
+await waitFor(LOADING_SCREEN, 60000);
 
 // B. The demo database is accepted and the app reloads on it.
 await pickFile(demoDb);
@@ -214,6 +198,14 @@ for (const path of PAGES) {
     console.log(`page text of ${path}: ` + text.replace(/\s+/g, " ").slice(0, 700));
     if (!process.argv.includes("--keep-going")) break;
   }
+}
+
+if (allPassed()) {
+  await open("/diagnostic");
+  const DIAGNOSTICS = ["Chargée : oui", "Backend prêt", "Prêt après l'ouverture de la page", DATABASE_PREFIX];
+  const shown = await waitFor(`${JSON.stringify(DIAGNOSTICS)}.every((s) => document.body.innerText.includes(s))`, 90000);
+  check("the diagnostics page shows the start-up timings and the stored database", shown !== null);
+  if (shown === null) console.log("diagnostics page: " + (await evaluate("document.body.innerText")).slice(0, 1500));
 }
 
 // D. Replacing the database from Réglages (the confirmation is accepted), then the app still works.
@@ -238,6 +230,30 @@ if (allPassed()) {
   await launch(9334);
   await open("/");
   check("the database survives a forced close of the browser", (await waitFor(DASHBOARD_SHOWN, 90000)) !== null);
+}
+
+// F. The app was updated after the database was loaded: a stored file of another version is
+// refused at start, with the screen that loads a new one. The file is planted straight into the
+// browser's storage, since the app's own screen would refuse it.
+if (allPassed()) {
+  const stale = readFileSync(wrongSchema).toString("base64");
+  const name = `${DATABASE_PREFIX}1000000000000.db`;
+  await evaluate(
+    `(async () => {
+      const dir = await navigator.storage.getDirectory();
+      const write = async (name, bytes) => {
+        const writable = await (await dir.getFileHandle(name, { create: true })).createWritable();
+        await writable.write(bytes);
+        await writable.close();
+      };
+      await write(${JSON.stringify(name)}, Uint8Array.from(atob("${stale}"), (c) => c.charCodeAt(0)));
+      await write(${JSON.stringify(POINTER_FILE)}, new TextEncoder().encode(${JSON.stringify(name)}));
+    })()`,
+    true,
+  );
+  await open("/");
+  const refused = await waitFor(`${LOADING_SCREEN} && document.body.innerText.includes('ne peut pas être utilisée')`, 90000);
+  check("a stored database of another version is refused at start", refused !== null);
 }
 
 const failed = results.filter((r) => !r.ok);
