@@ -1,0 +1,10 @@
+<!-- Home-screen icon of the tablet app: the bars of the « Reste mois par mois » chart, white on the
+     app's dark button colour (zinc-900). No rounded corners and no transparency: iPadOS cuts the
+     corners itself and fills a transparent icon with black. The PNG files next to this one are
+     this drawing at 180, 192 and 512 pixels; make them again if it changes. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#18181b"/>
+  <rect x="112" y="272" width="72" height="128" rx="8" fill="#ffffff"/>
+  <rect x="220" y="192" width="72" height="208" rx="8" fill="#ffffff"/>
+  <rect x="328" y="112" width="72" height="288" rx="8" fill="#ffffff"/>
+</svg>

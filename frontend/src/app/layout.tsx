@@ -5,6 +5,7 @@ import DataDirGate from "@/components/DataDirGate";
 import { FiltersProvider } from "@/components/FiltersProvider";
 import Nav from "@/components/Nav";
 import TabletDatabaseGate from "@/components/TabletDatabaseGate";
+import { IS_TABLET } from "@/lib/tablet/target";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,6 +21,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "compta",
   description: "Household accounting",
+  // Tablet build only: what lets the tablet install the app on its home screen (name, icon, full
+  // screen). The files are copied next to the export by tablet/build-assets.mjs.
+  ...(IS_TABLET && { manifest: "/tablet/app.webmanifest", icons: { apple: "/tablet/icons/icon-180.png" } }),
 };
 
 export default function RootLayout({

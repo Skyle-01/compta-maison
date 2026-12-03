@@ -17,3 +17,5 @@ run(join(frontend, "node_modules", "next", "dist", "bin", "next"), ["build"], {
   NEXT_PUBLIC_COMPTA_TARGET: "tablet",
 });
 run(join(frontend, "..", "tablet", "build-assets.mjs"), ["out/tablet"]);
+// The export goes to the tablet: the build fails if it holds a database or a path of this PC.
+run(join(frontend, "..", "tablet", "check-no-private-data.mjs"), ["out"]);

@@ -99,6 +99,12 @@ copyPython(join(root, "backend", "app"));
 cpSync(join(here, "worker.mjs"), join(outDir, "worker.mjs"));
 cpSync(join(here, "opfs-store.mjs"), join(outDir, "opfs-store.mjs"));
 cpSync(join(here, "bridge.py"), join(outDir, "bridge.py"));
+// What the tablet needs to install the app on its home screen (linked from the layout's metadata).
+cpSync(join(here, "app.webmanifest"), join(outDir, "app.webmanifest"));
+mkdirSync(join(outDir, "icons"), { recursive: true });
+for (const icon of readdirSync(join(here, "icons")).filter((name) => name.endsWith(".png"))) {
+  cpSync(join(here, "icons", icon), join(outDir, "icons", icon));
+}
 writeFileSync(
   join(outDir, "manifest.json"),
   JSON.stringify({
