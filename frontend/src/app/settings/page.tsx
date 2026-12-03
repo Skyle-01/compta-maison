@@ -134,23 +134,33 @@ const NEW_ACCOUNT: AccountDraft = {
   color: "",
 };
 
-/** Create an account or edit one's label, aliases and deposit pattern (its code and type are fixed
- *  once created). Saving re-derives the transfers, since names and patterns decide which are. */
+/** Create an account or edit one's code, label, aliases and deposit pattern (its type is fixed once
+ *  created; a new code keeps the former one as an alias). Saving imports the statements of inputs/
+ *  its names now designate and re-derives the transfers, since names and patterns decide which are. */
 function AccountsSection() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [draft, setDraft] = useState<AccountDraft>(NEW_ACCOUNT);
-  const [editing, setEditing] = useState(false);
+  /** The code of the account being edited, null while adding one. */
+  const [editing, setEditing] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(() => {
-    api
-      .listAccounts()
-      .then(setAccounts)
-      .catch((e) => setError(errorMessage(e)));
-  }, []);
+  const load = useCallback(
+    () =>
+      api
+        .listAccounts()
+        .then(setAccounts)
+        .catch((e) => setError(errorMessage(e))),
+    [],
+  );
 
-  useEffect(load, [load]);
+  useEffect(() => {
+    load().then(() => {
+      // A link from the Import page (?compte=<name>) opens the form on a new account of that code.
+      const code = new URLSearchParams(window.location.search).get("compte");
+      if (code) setDraft({ ...NEW_ACCOUNT, code });
+    });
+  }, [load]);
 
   function edit(a: Account) {
     setDraft({
@@ -162,14 +172,14 @@ function AccountsSection() {
       startDate: a.start_date ?? "",
       color: a.color ?? "",
     });
-    setEditing(true);
+    setEditing(a.code);
     setSaved(null);
     setError(null);
   }
 
   function reset() {
     setDraft(NEW_ACCOUNT);
-    setEditing(false);
+    setEditing(null);
   }
 
   async function save() {
@@ -182,7 +192,8 @@ function AccountsSection() {
       return;
     }
     try {
-      const a = await api.saveAccount(draft.code, {
+      const a = await api.saveAccount(editing ?? draft.code, {
+        ...(editing ? { code: draft.code } : {}),
         label: draft.label,
         type: draft.type,
         deposit_pattern: draft.type === "savings" ? draft.pattern : null,
@@ -190,7 +201,10 @@ function AccountsSection() {
         start_date: draft.startDate || null,
         color: draft.color || null,
       });
-      setSaved(`Compte ${a.code} enregistré, virements recalculés. Pensez à « Enregistrer la configuration » (section Sauvegarde).`);
+      const imported = a.rows_new > 0 ? `${a.rows_new} opération(s) importée(s) depuis inputs/, ` : "";
+      setSaved(
+        `Compte ${a.code} enregistré, ${imported}virements recalculés. Pensez à « Enregistrer la configuration » (section Sauvegarde).`,
+      );
       reset();
       load();
       notifyUncategorizedChanged();
@@ -207,7 +221,10 @@ function AccountsSection() {
         Un relevé est rattaché à un compte par son nom de fichier : le code, le libellé ou un alias
         (une ligne par alias, par exemple le numéro de compte de la banque) doit s&apos;y retrouver. Les
         libellés de virement sont lus avec le libellé et les alias. Un nom ne peut désigner qu&apos;un seul
-        compte. Le code et le type ne changent plus après la création. Un motif de dépôt (épargne
+        compte. Le type ne change plus après la création ; un nouveau code garde l&apos;ancien comme alias.
+        L&apos;enregistrement importe les relevés d&apos;
+        <code className="rounded bg-zinc-100 px-1 text-zinc-700">inputs/</code> que ces noms désignent
+        désormais. Un motif de dépôt (épargne
         externe, sans relevé) repère ses versements dans les libellés des comptes courants, sans
         distinction de casse. Une date de départ (compte courant) écarte les opérations valorisées avant
         elle à l&apos;import : choisissez la date du salaire qui ouvre le premier mois du compte. Elle ne
@@ -263,8 +280,8 @@ function AccountsSection() {
           <input
             value={draft.code}
             onChange={(e) => setDraft({ ...draft, code: e.target.value })}
-            disabled={editing}
-            className="w-40 rounded border border-zinc-300 px-2 py-1 font-mono text-xs disabled:bg-zinc-100"
+            title={editing ? "Un nouveau code garde l'ancien comme alias" : undefined}
+            className="w-40 rounded border border-zinc-300 px-2 py-1 font-mono text-xs"
           />
         </label>
         <label className="flex flex-col gap-1">
@@ -280,7 +297,7 @@ function AccountsSection() {
           <select
             value={draft.type}
             onChange={(e) => setDraft({ ...draft, type: e.target.value as Account["type"] })}
-            disabled={editing}
+            disabled={editing !== null}
             className="rounded border border-zinc-300 px-2 py-1.5 disabled:bg-zinc-100"
           >
             <option value="checking">{ACCOUNT_TYPE_LABEL.checking}</option>
@@ -346,7 +363,7 @@ function AccountsSection() {
         <button onClick={save} className="btn-primary">
           {editing ? "Enregistrer le compte" : "Ajouter le compte"}
         </button>
-        {editing && (
+        {editing !== null && (
           <button onClick={reset} className="btn-secondary">
             Annuler
           </button>

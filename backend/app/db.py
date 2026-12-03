@@ -266,6 +266,24 @@ def set_account_color(conn: sqlite3.Connection, code: str, color: str | None) ->
     conn.execute("UPDATE accounts SET color = ? WHERE code = ?", (color, code))
 
 
+def rename_account(conn: sqlite3.Connection, old: str, new: str) -> None:
+    """Give account `old` the code `new` (not an account yet): its aliases, rules and operations follow.
+    `transactions.account`, the raw import string hashed into import_hash, is left as it is. The
+    caller re-saves the aliases, the former code included."""
+    conn.execute(
+        "INSERT INTO accounts (code, label, type, sort_order, deposit_pattern, start_date, color) "
+        "SELECT ?, label, type, sort_order, deposit_pattern, start_date, color FROM accounts WHERE code = ?",
+        (new, old),
+    )
+    for table, column in (
+        ("account_aliases", "code"),
+        ("label_rules", "account_id"),
+        ("transactions", "account_id"),
+    ):
+        conn.execute(f"UPDATE {table} SET {column} = ? WHERE {column} = ?", (new, old))
+    conn.execute("DELETE FROM accounts WHERE code = ?", (old,))
+
+
 def account_start_dates(conn: sqlite3.Connection) -> dict[str, date]:
     """code -> the account's own cutoff, for the accounts that have one."""
     return {

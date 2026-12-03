@@ -63,6 +63,12 @@ def archive_statement(
     return candidate
 
 
+NO_ACCOUNT_IN_NAME = (
+    "aucun nom de compte reconnu dans le nom du fichier (attendu : RELEVE_<compte>_…, "
+    "ou le motif « filename_pattern » d'un profil de bank_profiles.toml)"
+)
+
+
 @dataclass(frozen=True)
 class InputFileResult:
     name: str
@@ -74,6 +80,8 @@ class InputFileResult:
     rows_before_start: int = 0
     gap_warning: str | None = None
     start_warning: str | None = None
+    # True when the filename gives an account name (`account`) that designates no account yet.
+    unknown_account: bool = False
 
 
 def effective_start(global_start: date | None, account_start: date | None) -> date | None:
@@ -246,10 +254,19 @@ def import_inputs_dir(
     results = []
     for path in sorted(inputs_dir.glob("*.csv")):
         account = infer_account(path.name, profiles)
-        code = resolve_account_code(account, aliases) if account else None
-        if not account or code is None:
+        if not account:
+            results.append(InputFileResult(path.name, None, error=NO_ACCOUNT_IN_NAME))
+            continue
+        code = resolve_account_code(account, aliases)
+        if code is None:
             results.append(
-                InputFileResult(path.name, account, error="aucun compte connu dans le nom du fichier")
+                InputFileResult(
+                    path.name,
+                    account,
+                    error=f"« {account} » ne désigne aucun compte : créez-le, ou donnez ce nom à un compte, "
+                    "dans Réglages",
+                    unknown_account=True,
+                )
             )
             continue
         try:

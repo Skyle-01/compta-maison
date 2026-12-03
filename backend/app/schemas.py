@@ -44,6 +44,9 @@ class InputFileResult(BaseModel):
         None, description="French warning when the file starts after a hole in its account's data"
     )
     start_warning: str | None = None
+    unknown_account: bool = Field(
+        False, description="True when the filename's account name (`account`) designates no account"
+    )
 
 
 class InputsImportResult(BaseModel):
@@ -263,9 +266,19 @@ class Account(BaseModel):
     color: str | None = Field(description="A palette name (db.ACCOUNT_COLORS); null = default by position")
 
 
+class AccountSaved(Account):
+    rows_new: int = Field(
+        description="Operations imported from inputs/ by the rescan that follows the save (a file the "
+        "new names now designate)"
+    )
+
+
 class AccountIn(BaseModel):
     """PUT /api/accounts/{code}: creates the account or updates it (its type never changes)."""
 
+    code: str | None = Field(
+        None, description="A new code for an existing account; its former code becomes one of its aliases"
+    )
     label: str = Field(min_length=1)
     type: str = Field(description="'checking' or 'savings'")
     deposit_pattern: str | None = None

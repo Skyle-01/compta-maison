@@ -2,7 +2,9 @@ import sqlite3
 
 from fastapi import APIRouter, HTTPException
 
-from app.api.deps import DbPath
+from app.api.deps import ConfigDir, DbPath, InputsDir
+from app.api.imports import config_profiles, config_start_date
+from app.core.inputs import import_inputs_dir
 from app.core.recompute import recompute_all
 from app.db import (
     ACCOUNT_COLORS,
@@ -11,11 +13,12 @@ from app.db import (
     account_names,
     claim_names,
     connect,
+    rename_account,
     set_account_color,
     set_account_start_date,
     upsert_accounts,
 )
-from app.schemas import Account, AccountIn
+from app.schemas import Account, AccountIn, AccountSaved
 
 router = APIRouter(prefix="/api/accounts", tags=["accounts"])
 
@@ -48,11 +51,17 @@ def list_accounts(db_path: DbPath) -> list[Account]:
 
 
 @router.put("/{code}")
-def save_account(code: str, body: AccountIn, db_path: DbPath) -> Account:
+def save_account(
+    code: str, body: AccountIn, db_path: DbPath, config_dir: ConfigDir, inputs_dir: InputsDir
+) -> AccountSaved:
     """Create the account, or update its label, aliases, deposit pattern, start date and colour (its
-    code and type never change). Aliases and the deposit pattern decide which operations are transfers:
-    re-derive them. A moved start date only applies to later imports (rows already in stay)."""
-    code = code.strip().upper()
+    type never changes). A new `code` in the body renames an existing account, its former code becoming
+    one of its aliases. A new name may designate a statement of inputs/ that was skipped so far: rescan
+    them (already imported rows are skipped). Aliases and the deposit pattern decide which operations
+    are transfers: re-derive them. A moved start date only applies to later imports (rows already in stay)."""
+    old = code.strip().upper()
+    code = (body.code or old).strip().upper()
+    renamed = code != old
     label = body.label.strip()
     pattern = (body.deposit_pattern or "").strip() or None
     if not code or not label:
@@ -66,17 +75,29 @@ def save_account(code: str, body: AccountIn, db_path: DbPath) -> Account:
     if body.color is not None and body.color not in ACCOUNT_COLORS:
         raise HTTPException(status_code=422, detail=f"Couleur : une de {', '.join(ACCOUNT_COLORS)} attendue")
     aliases = [a for a in body.aliases if a.strip()]
+    # Read before any write, so a broken config file fails the request with nothing changed.
+    profiles, start_date = config_profiles(config_dir), config_start_date(config_dir)
 
     with connect(db_path) as conn:
-        existing = conn.execute("SELECT type, sort_order FROM accounts WHERE code = ?", (code,)).fetchone()
+        existing = conn.execute("SELECT type, sort_order FROM accounts WHERE code = ?", (old,)).fetchone()
+        if renamed:
+            if not existing:
+                raise HTTPException(status_code=404, detail=f"Compte {old} introuvable")
+            if conn.execute("SELECT 1 FROM accounts WHERE code = ?", (code,)).fetchone():
+                raise HTTPException(
+                    status_code=422, detail=f"Le code {code} est déjà celui d'un autre compte"
+                )
+            aliases.append(old)
         if existing and existing[0] != body.type:
             raise HTTPException(
                 status_code=422, detail="Le type d'un compte ne peut pas changer après sa création"
             )
-        owner = {name: other for name, other in account_names(conn) if other != code}
+        owner = {name: other for name, other in account_names(conn) if other != old}
         clash = claim_names(owner, code, [code, label, *aliases])
         if clash:
             raise HTTPException(status_code=422, detail=f"« {clash[0]} » désigne déjà le compte {clash[1]}")
+        if renamed:
+            rename_account(conn, old, code)
         if existing:
             sort_order = existing[1]
         else:
@@ -91,6 +112,8 @@ def save_account(code: str, body: AccountIn, db_path: DbPath) -> Account:
         )
         set_account_start_date(conn, code, body.start_date)
         set_account_color(conn, code, body.color)
+    rows_new = sum(result.rows_new for result in import_inputs_dir(db_path, inputs_dir, profiles, start_date))
     recompute_all(db_path)
     with connect(db_path) as conn:
-        return next(account for account in _accounts(conn) if account.code == code)
+        account = next(account for account in _accounts(conn) if account.code == code)
+    return AccountSaved(**account.model_dump(), rows_new=rows_new)

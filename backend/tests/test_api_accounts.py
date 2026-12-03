@@ -1,3 +1,4 @@
+from app.db import connect
 from tests.api_helpers import _upload
 
 
@@ -28,6 +29,7 @@ class TestAccountsApi:
             "aliases": ["AUTRE", "COMPTE BB"],
             "start_date": None,
             "color": None,
+            "rows_new": 0,
         }
         assert client.get("/api/accounts").json()[-1]["code"] == "B"
 
@@ -119,3 +121,46 @@ class TestAccountsApi:
 
         _put(client, "Z", label="Autre", aliases=["COMPTE ZED"])
         assert set(_kinds(client).values()) == {"transfer"}
+
+    def test_rename_moves_operations_and_rules_keeping_the_old_code_as_alias(self, db, client):
+        _put(client, "Z", label="Autre")
+        statement = b'"Date operation";"Date valeur";"Libelle";"Debit";"Credit"\n"10/06/2026";"10/06/2026";"LOYER";"100,00";""\n'
+        _upload(client, "RELEVE_COMPTE_Z_2026.csv", content=statement)
+        with connect(db) as conn:
+            category = conn.execute("INSERT INTO categories (name) VALUES ('Logement')").lastrowid
+            conn.execute(
+                "INSERT INTO label_rules (pattern, category_id, account_id) VALUES ('LOYER', ?, 'Z')",
+                (category,),
+            )
+
+        resp = client.put("/api/accounts/Z", json={"code": " zed ", "label": "Autre", "type": "checking"})
+        assert resp.status_code == 200, resp.text
+        assert (resp.json()["code"], resp.json()["aliases"]) == ("ZED", ["Z"])
+        assert [a["code"] for a in client.get("/api/accounts").json()][-1] == "ZED"
+        (row,) = client.get("/api/transactions").json()["items"]
+        assert (row["account_id"], row["account"], row["category_id"]) == ("ZED", "Z", category)
+        with connect(db) as conn:
+            assert conn.execute("SELECT account_id FROM label_rules").fetchall() == [("ZED",)]
+        # The former code still names the statement, whose rows are the same (same import_hash).
+        assert _upload(client, "RELEVE_COMPTE_Z_2026.csv", content=statement).json()["rows_new"] == 0
+
+    def test_rename_to_another_account_code_is_refused(self, client):
+        _put(client, "Z", label="Autre")
+        resp = client.put("/api/accounts/Z", json={"code": "PERSO", "label": "Autre", "type": "checking"})
+        assert resp.status_code == 422
+        assert resp.json()["detail"] == "Le code PERSO est déjà celui d'un autre compte"
+        assert (
+            client.put(
+                "/api/accounts/ABSENT", json={"code": "NEUF", "label": "X", "type": "checking"}
+            ).status_code
+            == 404
+        )
+
+    def test_save_imports_the_statements_the_new_name_designates(self, client, tmp_path):
+        (tmp_path / "inputs").mkdir()
+        (tmp_path / "inputs" / "RELEVE_COMPTE_NEUF_2026_06_12.csv").write_bytes(
+            b'"Date operation";"Date valeur";"Libelle";"Debit";"Credit"\n"10/06/2026";"10/06/2026";"LOYER";"100,00";""\n'
+        )
+        assert client.post("/api/imports/inputs").json()["rows_new"] == 0
+        assert _put(client, "NEUF").json()["rows_new"] == 1
+        assert _put(client, "NEUF").json()["rows_new"] == 0

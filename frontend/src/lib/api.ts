@@ -27,6 +27,8 @@ export interface InputFileResult {
   rows_before_start: number;
   gap_warning: string | null;
   start_warning: string | null;
+  /** The filename's account name (`account`) designates no account yet. */
+  unknown_account: boolean;
 }
 
 export interface InputsImportResult {
@@ -137,8 +139,15 @@ export interface Account {
   color: string | null;
 }
 
-/** PUT /api/accounts/{code}: creates the account or updates it (its code and type never change). */
+/** What PUT /api/accounts/{code} returns: the account, and the operations the rescan of inputs/ added. */
+export interface AccountSaved extends Account {
+  rows_new: number;
+}
+
+/** PUT /api/accounts/{code}: creates the account or updates it (its type never changes). */
 export interface AccountInput {
+  /** A new code for an existing account; its former code becomes one of its aliases. */
+  code?: string;
   label: string;
   type: Account["type"];
   deposit_pattern: string | null;
@@ -578,7 +587,7 @@ export const api = {
   },
 
   listAccounts: (): Promise<Account[]> => request("/api/accounts"),
-  saveAccount: (code: string, a: AccountInput): Promise<Account> =>
+  saveAccount: (code: string, a: AccountInput): Promise<AccountSaved> =>
     request(`/api/accounts/${encodeURIComponent(code)}`, json("PUT", a)),
 
   listCategories: (): Promise<Category[]> => request("/api/categories"),

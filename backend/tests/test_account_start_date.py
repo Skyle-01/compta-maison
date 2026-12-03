@@ -61,8 +61,9 @@ class TestAccountCutoff:
         _set_start_date(client, "PERSO", "2026-06-20")
         coverage = next(c for c in client.get("/api/imports/coverage").json() if c["code"] == "PERSO")
         assert coverage["files"] == 1
+        # Saving the account rescanned inputs/ with its new cutoff: nothing is left to import.
         body = client.post("/api/imports/inputs").json()
-        assert (body["files"][0]["rows_new"], body["files"][0]["rows_before_start"]) == (2, 1)
+        assert (body["files"][0]["rows_new"], body["files"][0]["rows_before_start"]) == (0, 1)
         with connect(seeded_db) as conn:
             (first,) = conn.execute("SELECT MIN(date_valeur) FROM transactions").fetchone()
         assert first == "2026-06-20"

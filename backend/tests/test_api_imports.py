@@ -1,5 +1,6 @@
 import pytest
 
+from app.core.inputs import NO_ACCOUNT_IN_NAME
 from app.db import connect
 from tests.api_helpers import (
     PROFILE_CSV,
@@ -124,7 +125,8 @@ class TestImports:
             by_name["RELEVE_COMPTE_JOINT_2026_06_12.csv"]["rows_total"],
             by_name["RELEVE_COMPTE_JOINT_2026_06_12.csv"]["rows_new"],
         ) == (4, 2)
-        assert by_name["export.csv"]["error"] == "aucun compte connu dans le nom du fichier"
+        assert by_name["export.csv"]["error"] == NO_ACCOUNT_IN_NAME
+        assert by_name["export.csv"]["unknown_account"] is False
 
         with connect(seeded_db) as conn:
             after = conn.execute("SELECT id, import_hash FROM transactions ORDER BY id").fetchall()
@@ -144,6 +146,13 @@ class TestImports:
         assert cli.import_inputs(seeded_db) == 0
         with pytest.raises(SystemExit):
             cli.import_inputs(tmp_path / "absent.db")
+
+    def test_unknown_account_in_a_filename_is_named(self, seeded_db, client, tmp_path):
+        (tmp_path / "inputs").mkdir()
+        (tmp_path / "inputs" / "RELEVE_COMPTE_INCONNU_2026_06_12.csv").write_bytes(SAMPLE_CSV)
+        (file,) = client.post("/api/imports/inputs").json()["files"]
+        assert (file["account"], file["unknown_account"]) == ("INCONNU", True)
+        assert file["error"].startswith("« INCONNU » ne désigne aucun compte")
 
     def test_upload_skips_rows_before_start_date(self, seeded_db, client, tmp_path):
         _write_start_date(tmp_path, "2026-06-07")

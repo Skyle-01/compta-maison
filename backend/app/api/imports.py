@@ -32,14 +32,14 @@ from app.schemas import AccountCoverage, ImportResult, InputFileResult, InputsIm
 router = APIRouter(prefix="/api/imports", tags=["imports"])
 
 
-def _profiles(config_dir: Path) -> list[BankProfile]:
+def config_profiles(config_dir: Path) -> list[BankProfile]:
     try:
         return load_bank_profiles(config_dir)
     except BankProfileError as exc:
         raise HTTPException(500, detail=[f"{PROFILES_FILENAME} invalide : {exc}"]) from exc
 
 
-def _start_date(config_dir: Path) -> date | None:
+def config_start_date(config_dir: Path) -> date | None:
     try:
         return load_start_date(config_dir)
     except SettingsError as exc:
@@ -54,8 +54,8 @@ def upload_csv(
     inputs_dir: InputsDir,
     account: Annotated[str, Form()] = "",
 ) -> ImportResult:
-    profiles = _profiles(config_dir)
-    start_date = _start_date(config_dir)
+    profiles = config_profiles(config_dir)
+    start_date = config_start_date(config_dir)
     with connect(db_path) as conn:
         aliases = load_account_aliases(conn)
         known_codes = [code for (code,) in conn.execute("SELECT code FROM accounts ORDER BY sort_order")]
@@ -134,7 +134,9 @@ def upload_csv(
 @router.get("/coverage")
 def coverage(db_path: DbPath, config_dir: ConfigDir, inputs_dir: InputsDir) -> list[AccountCoverage]:
     """Per account, the dates the DB and the inputs/ statements cover, and the holes between them."""
-    results = account_coverage(db_path, inputs_dir, _profiles(config_dir), _start_date(config_dir))
+    results = account_coverage(
+        db_path, inputs_dir, config_profiles(config_dir), config_start_date(config_dir)
+    )
     return [AccountCoverage(**asdict(r)) for r in results]
 
 
@@ -142,7 +144,9 @@ def coverage(db_path: DbPath, config_dir: ConfigDir, inputs_dir: InputsDir) -> l
 def import_inputs(db_path: DbPath, config_dir: ConfigDir, inputs_dir: InputsDir) -> InputsImportResult:
     """Import every statement dropped in inputs/ into the existing DB (already imported rows are
     skipped), then recompute like an upload."""
-    results = import_inputs_dir(db_path, inputs_dir, _profiles(config_dir), _start_date(config_dir))
+    results = import_inputs_dir(
+        db_path, inputs_dir, config_profiles(config_dir), config_start_date(config_dir)
+    )
     recompute_all(db_path)
     return InputsImportResult(
         files=[InputFileResult(**asdict(r)) for r in results],

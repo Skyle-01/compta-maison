@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import HelpLink from "@/components/HelpLink";
 import {
   api,
@@ -122,7 +123,21 @@ export default function ImportPage() {
                     <li key={f.name}>
                       <span className="font-mono text-xs">{f.name}</span>
                       {f.error ? (
-                        <span className="text-red-800"> : ignoré, {f.error}</span>
+                        <span className="text-red-800">
+                          {" "}
+                          : ignoré, {f.error}
+                          {f.unknown_account && f.account && (
+                            <>
+                              .{" "}
+                              <Link
+                                href={`/settings?compte=${encodeURIComponent(f.account)}#comptes`}
+                                className="text-zinc-600 underline hover:text-zinc-900"
+                              >
+                                Créer ce compte
+                              </Link>
+                            </>
+                          )}
+                        </span>
                       ) : (
                         <span className="text-zinc-500">
                           {" "}
