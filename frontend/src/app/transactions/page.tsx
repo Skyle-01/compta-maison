@@ -87,11 +87,13 @@ export default function TransactionsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">
-          Transactions
-          <HelpLink page="/transactions" />
-        </h1>
+      <h1 className="text-xl font-semibold">
+        Transactions
+        <HelpLink page="/transactions" />
+      </h1>
+
+      {/* Sticky, so the actions on the ticked rows stay in reach wherever the rows are in the list. */}
+      <div className="toolbar-sticky">
         <Filters
           onlyUncategorized={onlyUncategorized}
           onOnlyUncategorizedChange={(checked) => {
@@ -99,20 +101,19 @@ export default function TransactionsPage() {
             setOffset(0);
           }}
         />
+        {selectedRows.length > 0 && (
+          <SelectionBar
+            rows={selectedRows}
+            onPair={() =>
+              transferAction(() => api.pairTransfer([selectedRows[0].id, selectedRows[1].id]), "Virement associé.")
+            }
+            onMarkTransfer={() => setMode(selectedRows[0], "transfer", "Opération marquée comme virement.")}
+            onClear={() => setSelected(new Map())}
+          />
+        )}
+        {error && <p className="w-full text-sm text-red-700">{error}</p>}
+        {flash && <p className="w-full text-sm text-green-700">{flash}</p>}
       </div>
-
-      {error && <p className="text-sm text-red-700">{error}</p>}
-      {selectedRows.length > 0 && (
-        <SelectionBar
-          rows={selectedRows}
-          onPair={() =>
-            transferAction(() => api.pairTransfer([selectedRows[0].id, selectedRows[1].id]), "Virement associé.")
-          }
-          onMarkTransfer={() => setMode(selectedRows[0], "transfer", "Opération marquée comme virement.")}
-          onClear={() => setSelected(new Map())}
-        />
-      )}
-      {flash && <p className="text-sm text-green-700">{flash}</p>}
 
       <div className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
         <table className="w-full text-sm">

@@ -15,6 +15,10 @@ Tous les changements notables de compta-maison sont notés ici. Le format suit [
   - « Où part l'argent » rappelle sous chaque catégorie les descriptions de ses plus grosses dépenses.
   - Le détail par catégorie, le rapport PDF et la page pour téléphone affichent la description de chaque opération.
 
+### Modifié
+
+- Transactions : les filtres et les actions sur les lignes cochées restent en haut de l'écran pendant le défilement.
+
 ### Corrigé
 
 - Règles : la liste des catégories d'une règle n'est plus coupée quand peu de règles sont affichées.

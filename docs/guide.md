@@ -71,7 +71,7 @@ La page « Statistiques » regroupe les moyennes mensuelles et les derniers mois
 
 ![La page Transactions](img/transactions.png)
 
-La liste des opérations, avec des filtres : le mois (avec « Tous les mois »), le compte (partagé avec « À classer ») et « Sans catégorie uniquement ». La date affichée est la **date de valeur**. Le compte de chaque ligne est affiché par son code (et non plus par le nom brut du relevé), précédé de la pastille de sa couleur ; le libellé du compte s'affiche au survol.
+La liste des opérations, avec des filtres : le mois (avec « Tous les mois »), le compte (partagé avec « À classer ») et « Sans catégorie uniquement ». Les filtres et les actions sur les lignes cochées restent en haut de l'écran pendant le défilement. La date affichée est la **date de valeur**. Le compte de chaque ligne est affiché par son code (et non plus par le nom brut du relevé), précédé de la pastille de sa couleur ; le libellé du compte s'affiche au survol.
 
 - **Classer une opération** : cette page ne classe rien. Une ligne sans catégorie offre un lien « À classer », qui mène à la page du même nom. Pour corriger une opération déjà classée, on passe par « Catégories » : une opération classée par une règle se reclasse à la main avec « Classer à part » (dans la liste des opérations de la règle), une opération classée à la main se déclasse avec ✕ (« Opérations classées à la main »), puis elle revient dans « À classer ».
 - **Opération scindée** : la ligne affiche « Courses + Maison » (le scindage se fait dans « À classer »). Changer la catégorie d'une opération scindée, la classer en masse ou la déplacer depuis la page Catégories supprime le split. L'export CSV compte une ligne par part.

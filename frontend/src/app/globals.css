@@ -40,6 +40,12 @@ body {
   .btn-secondary {
     @apply rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-700 transition-colors hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white;
   }
+
+  /* A page's search, filters and selection actions, kept in view at the top while a long list
+     scrolls; -mx-6/px-6 span the main column's padding. */
+  .toolbar-sticky {
+    @apply sticky top-0 z-10 -mx-6 flex flex-wrap items-center gap-3 border-b border-zinc-200 bg-zinc-50/95 px-6 py-2 backdrop-blur;
+  }
 }
 
 /* The printable report (/rapport): each .sheet is one A4 page, previewed on screen at its print

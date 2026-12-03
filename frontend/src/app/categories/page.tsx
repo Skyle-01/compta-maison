@@ -267,7 +267,7 @@ export default function CategoriesPage() {
 
       <ChangeNotices error={error} warning={warning} onDismiss={() => setError(null)} />
 
-      <div className="sticky top-0 z-10 -mx-6 flex flex-wrap items-center gap-3 border-b border-zinc-200 bg-zinc-50/95 px-6 py-2 backdrop-blur">
+      <div className="toolbar-sticky">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}

@@ -13,7 +13,7 @@ export default function SelectionBar({
   onClear: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm">
+    <div className="flex w-full flex-wrap items-center gap-3 text-sm">
       <span className="text-zinc-600">
         {rows.length} sélectionnée(s) :{" "}
         {rows.map((tx) => `${tx.libelle} (${formatEuro(signedAmount(tx))})`).join(" ↔ ")}
