@@ -15,7 +15,7 @@ The iPad test (`tablet-device-test`) needs numbers that today only reach the bro
 - A button that copies the whole report as text, so it can be pasted into a note or a message.
 - A « Recharger » button: an installed app has no reload control, and the reload count matters for `tablet-cancelled-downloads`.
 - Today a failure of the Worker reaches the pages as the raw text of the exception (`String(e)` in `tablet/worker.mjs`, English or a Python message): the page shows that text as it is, it is the one place where it is wanted.
-- Read-only like the rest: it changes nothing and exports no data of the database (sizes only, no content): check it against `tablet-data-protection`.
+- Read-only like the rest: it changes nothing and exports no data of the database (sizes only, no content): check it against the minimum protection in `docs/tablet-port/spec.md` section 2.
 - A vitest file for any pure formatting helper (project rule). The page itself is not unit tested (the UI moves too fast, see `.claude/CLAUDE.md`).
 - A line in `docs/guide.md` only if the page stays in the product; it can also be removed once the iPad question is closed.
 

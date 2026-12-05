@@ -2,7 +2,7 @@
 
 ## Context
 
-While the tablet only consults a copy of the PC database, losing it costs one copy. As soon as the tablet is edited (`tablet-edit`) it holds the only recent copy, and browser storage can be lost. A manual export is then needed. The app never exports the file by itself (`tablet-data-protection`). Later item, not part of the first version. Depends on `tablet-database-persistence`. Umbrella: `backlog/feat/tablet-port.md`.
+While the tablet only consults a copy of the PC database, losing it costs one copy. As soon as the tablet is edited (`tablet-edit`) it holds the only recent copy, and browser storage can be lost. A manual export is then needed. The app never exports the file by itself: the minimum protection in `docs/tablet-port/spec.md` section 2 says so, and this item must re-read it before adding an export. Later item, not part of the first version. Depends on `tablet-database-persistence`. Umbrella: `backlog/feat/tablet-port.md`.
 
 ## To do / to investigate
 

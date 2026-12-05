@@ -2,7 +2,7 @@
 
 ## Context
 
-The first data on the tablet is a copy of the desktop database, moved by hand (owner). It is a one-way copy: the PC stays the reference and the tablet consults, so the two diverge as soon as either is edited. Nothing may go through Apple, so no iCloud Drive. The file is the real private data: loading the real database comes after `tablet-data-protection`; until then, tests use the demo database. The desktop file lives in the data folder (`compta.db`, see `.claude/CLAUDE.md`). Umbrella: `backlog/feat/tablet-port.md`.
+The first data on the tablet is a copy of the desktop database, moved by hand (owner). It is a one-way copy: the PC stays the reference and the tablet consults, so the two diverge as soon as either is edited. Nothing may go through Apple, so no iCloud Drive. The file is the real private data: the minimum protection is written in `docs/tablet-port/spec.md` section 2 and must be followed when loading the real database; tests use the demo database until the owner agrees to copy it. The desktop file lives in the data folder (`compta.db`, see `.claude/CLAUDE.md`). Umbrella: `backlog/feat/tablet-port.md`.
 
 Done on desktop Edge (details in Progress): the loading screen, the refusal in French of a file that is not SQLite or has another schema, the replacement from Réglages with a confirmation, the reload on the new file.
 

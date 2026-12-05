@@ -13,7 +13,7 @@ The only way to know what the iPad does is to test on it: iPad Pro 11-inch 2nd g
 - Offline: airplane mode, force close, open again: the app and its database are there (needs the service worker of `tablet-installable-app`).
 - Survival: force close, reboot, a week without opening: the database is intact (`tablet-database-persistence`).
 - Measure, read on the diagnostics page: cold start after a fresh install and after a force close (the bar is 10 seconds, owner), the start when coming back to the app after some minutes and after some hours in another app (iPadOS may have discarded it, and then the whole start-up is paid again: how often is not known), warm start, `retries` over many reloads (`tablet-cancelled-downloads`), memory and responsiveness of « Le mois » and « À classer ».
-- Use the fictional demo data only, until `tablet-data-protection` is done and the owner agrees to copy the real database.
+- Use the fictional demo data only, until the owner agrees to copy the real database (minimum protection: `docs/tablet-port/spec.md` section 2). The owner agreed on 2026-12-05: the real database may be copied, following the minimum protection.
 - Record every result with the date and the iPadOS version under Progress, with what was not tested.
 - The go or no-go for the stack is decided from these results (`tablet-backend-in-browser`); on a no-go, the owner decides the fall-back.
 

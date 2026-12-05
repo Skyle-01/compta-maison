@@ -35,9 +35,9 @@ Working notes for every session:
 
 Order is a suggestion, not a priority. Items marked "later" are listed so that nothing is lost.
 
-Done and deleted: the technology research (result in spec section 5) and the transport seam.
+Done and deleted: the technology research (result in spec section 5), the transport seam and the minimum data protection (final wording and what stays unprotected in spec section 2, 2026-12-05).
 
-Open, with Pyodide as the working stack until the iPad test confirms it: `tech/tablet-backend-in-browser`, `tech/tablet-database-persistence`, `tech/tablet-hosting`, `tech/tablet-diagnostics-page`, `tech/tablet-cancelled-downloads`, `tech/tablet-data-protection`, `tech/tablet-platform-adapters`, `feat/tablet-installable-app`, `feat/tablet-all-views-landscape`, `feat/tablet-load-database`, `tech/tablet-device-test` (the protocol used by the others), `tech/tablet-ci-target`.
+Open, with Pyodide as the working stack until the iPad test confirms it: `tech/tablet-backend-in-browser`, `tech/tablet-database-persistence`, `tech/tablet-hosting`, `tech/tablet-diagnostics-page`, `tech/tablet-cancelled-downloads`, `tech/tablet-platform-adapters`, `feat/tablet-installable-app`, `feat/tablet-all-views-landscape`, `feat/tablet-load-database`, `tech/tablet-device-test` (the protocol used by the others), `tech/tablet-ci-target`.
 
 Order agreed with the owner on 2026-12-03, after the audit: the small fixes the audit found and the diagnostics page with the web app manifest, the HTTPS server on the home network and a first run on the iPad (does Pyodide start, the timings), then the offline service worker and the storage tests from the home-screen icon. The result is the go or no-go for the stack, decided before the rest of the product work (landscape layout, guide, CI) and before the real database is copied.
 
