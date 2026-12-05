@@ -12,7 +12,7 @@
 // Worker and the server's aborted requests are printed.
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,9 +40,17 @@ const t0 = performance.now();
 const stamp = (text) => timeline.push(`${String(Math.round(performance.now() - t0)).padStart(6)} ms  ${text}`);
 
 // Static server: the export as the PC serves it to the tablet.
-const server = createServer(staticHandler(outDir, (event) => serverEvents.push(event)));
-server.on("clientError", (err) => serverEvents.push(`client error: ${err.code}`));
-server.listen(WEB_PORT, "127.0.0.1");
+let server;
+function startServer(dir) {
+  server = createServer(staticHandler(dir, (event) => serverEvents.push(event)));
+  server.on("clientError", (err) => serverEvents.push(`client error: ${err.code}`));
+  server.listen(WEB_PORT, "127.0.0.1");
+}
+async function stopServer() {
+  server.closeAllConnections();
+  await new Promise((resolve) => server.close(resolve));
+}
+startServer(outDir);
 
 // Files the app must refuse: not a SQLite file at all, and a SQLite file with another schema.
 const scratch = mkdtempSync(join(tmpdir(), "compta-tablet-check-"));
@@ -100,9 +108,9 @@ async function launch(debugPort) {
       send("Log.enable", {}, m.params.sessionId);
     } else if (m.method === "Log.entryAdded" && m.sessionId) {
       stamp(`browser log (${m.params.entry.level}): ${m.params.entry.text.slice(0, 200)} ${m.params.entry.url ?? ""}`);
-    } else if (m.method === "Network.requestWillBeSent") {
+    } else if (m.method === "Network.requestWillBeSent" && m.sessionId) {
       workerRequests.set(`${m.sessionId}:${m.params.requestId}`, m.params.request.url);
-    } else if (m.method === "Network.loadingFailed") {
+    } else if (m.method === "Network.loadingFailed" && m.sessionId) {
       const url = workerRequests.get(`${m.sessionId}:${m.params.requestId}`) ?? m.params.requestId;
       workerFailures.push(`${m.params.errorText} (canceled by the client: ${m.params.canceled}) ${url}`);
       stamp(`worker fetch failed: ${m.params.errorText} ${url.split("/").pop()}`);
@@ -136,6 +144,19 @@ async function waitFor(expression, timeoutMs) {
       // the page is still navigating
     }
     await sleep(250);
+  }
+  return null;
+}
+/** Like waitFor, for an expression that returns a promise. */
+async function waitForAsync(expression, timeoutMs) {
+  const start = performance.now();
+  while (performance.now() - start < timeoutMs) {
+    try {
+      if (await evaluate(expression, true)) return Math.round(performance.now() - start);
+    } catch {
+      // the page is still navigating
+    }
+    await sleep(500);
   }
   return null;
 }
@@ -232,6 +253,82 @@ if (allPassed()) {
   check("the database survives a forced close of the browser", (await waitFor(DASHBOARD_SHOWN, 90000)) !== null);
 }
 
+// G. Offline: once the service worker has stored the whole export, the server is stopped and every
+// page still opens on the stored database, by address and by a link of the app.
+const SW_CACHES = "(async () => (await caches.keys()).filter((name) => name.startsWith('compta-')))()";
+if (allPassed()) {
+  const swSource = readFileSync(join(outDir, "sw.js"), "utf8");
+  const files = JSON.parse(/^const FILES = (.*);$/m.exec(swSource)[1]);
+  await open("/");
+  const stored = await waitForAsync(
+    `(async () => {
+      const names = await ${SW_CACHES};
+      return names.length === 1 && (await (await caches.open(names[0])).keys()).length === ${files.length} && !!navigator.serviceWorker.controller;
+    })()`,
+    90000,
+  );
+  check(`the service worker stores the ${files.length} files of the export and takes charge of the page`, stored !== null);
+  if (stored !== null) {
+    await stopServer();
+    await send("Network.enable");
+    await send("Network.setCacheDisabled", { cacheDisabled: true });
+    for (const path of PAGES) {
+      await open(path);
+      const shown = await waitFor(DASHBOARD_SHOWN, 90000);
+      await sleep(1500);
+      const text = await evaluate("document.body.innerText");
+      const bad = BAD_TEXT.filter((s) => text.includes(s));
+      check(`offline: page ${path}`, shown !== null && bad.length === 0, bad.join(", "));
+      if (bad.length || shown === null) console.log(`page text of ${path} offline: ` + text.replace(/\s+/g, " ").slice(0, 500));
+    }
+    await open("/");
+    await waitFor(DASHBOARD_SHOWN, 90000);
+    await evaluate("document.querySelector('a[href=\"/budget\"]').click()");
+    const moved = await waitFor(`location.pathname === '/budget' && ${DASHBOARD_SHOWN}`, 30000);
+    check("offline: a link of the app moves to another page", moved !== null);
+    await open("/diagnostic");
+    const state = await waitFor("['Service worker : actif', 'Répond à cette page : oui', 'Chargée : oui'].every((s) => document.body.innerText.includes(s))", 90000);
+    check("offline: the diagnostics page reports the active service worker and the stored database", state !== null);
+    if (state === null) console.log("diagnostics page offline: " + (await evaluate("document.body.innerText")).slice(0, 1500));
+  }
+
+  // H. A new build is installed next to the running one, waits, and takes over once the app was
+  // closed and opened again, removing the old cache. The "new build" is a copy of the export whose
+  // service worker has another version.
+  if (allPassed()) {
+    const next = join(scratch, "out-next");
+    cpSync(outDir, next, { recursive: true });
+    writeFileSync(join(next, "sw.js"), swSource.replace(/^const VERSION = ".*";$/m, 'const VERSION = "next-build";'));
+    startServer(next);
+    await open("/");
+    const waiting = await waitForAsync(
+      `(async () => {
+        const registration = await navigator.serviceWorker.getRegistration();
+        return !!registration.waiting && (await ${SW_CACHES}).length === 2;
+      })()`,
+      90000,
+    );
+    check("a new build installs next to the running one and waits", waiting !== null);
+    await open("/diagnostic");
+    const told = await waitFor("document.body.innerText.includes('une nouvelle version attend la prochaine ouverture')", 90000);
+    check("the diagnostics page tells a new version is waiting", told !== null);
+    killEdge();
+    ws.close();
+    await sleep(1500);
+    await launch(9335);
+    await open("/");
+    const replaced = await waitForAsync(`(async () => JSON.stringify(await ${SW_CACHES}) === '["compta-next-build"]')()`, 60000);
+    check("after the app is closed and opened again the new build is in charge and the old cache is gone", replaced !== null);
+    if (replaced === null) {
+      const read = `(async () => {
+        const r = await navigator.serviceWorker.getRegistration();
+        return JSON.stringify({ caches: await ${SW_CACHES}, active: r.active?.state, waiting: r.waiting?.state, installing: r.installing?.state });
+      })()`;
+      console.log("service worker after reopening: " + (await evaluate(read, true)));
+    }
+  }
+}
+
 // F. The app was updated after the database was loaded: a stored file of another version is
 // refused at start, with the screen that loads a new one. The file is planted straight into the
 // browser's storage, since the app's own screen would refuse it.
@@ -268,5 +365,5 @@ if (failed.length || process.env.COMPTA_VERBOSE) {
 
 killEdge();
 ws.close();
-server.close();
+await stopServer();
 process.exit(failed.length ? 1 : 0);

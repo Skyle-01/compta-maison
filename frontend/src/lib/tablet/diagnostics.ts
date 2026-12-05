@@ -37,6 +37,48 @@ export function timingLines(timings: Record<string, number> | null, readyAfterMs
   return lines;
 }
 
+export type StoredCache = { name: string; files: number };
+
+/** What the page could read about the offline service worker. */
+export type ServiceWorkerState =
+  | { supported: false }
+  | {
+      supported: true;
+      /** Removed by the owner from the diagnostics page: it is not registered again at page loads. */
+      disabled: boolean;
+      active: boolean;
+      installing: boolean;
+      /** A newer build is installed and waits for the app to be closed and opened again. */
+      waiting: boolean;
+      /** Does it answer this page's requests? */
+      controlling: boolean;
+      /** One cache per build the browser still holds, with its number of files. */
+      caches: StoredCache[];
+      lastError: string | null;
+    };
+
+export function serviceWorkerLines(state: ServiceWorkerState): [string, string][] {
+  if (!state.supported) return [["Service worker", "non pris en charge par ce navigateur"]];
+  const status = state.disabled
+    ? "retiré à la main"
+    : state.waiting
+      ? "actif, une nouvelle version attend la prochaine ouverture"
+      : state.active
+        ? "actif"
+        : state.installing
+          ? "installation en cours"
+          : "aucun";
+  const caches: [string, string][] = state.caches.length
+    ? state.caches.map((cache) => ["Cache", `${cache.name} : ${cache.files} fichiers`])
+    : [["Cache", "aucun"]];
+  return [
+    ["Service worker", status],
+    ["Répond à cette page", state.controlling ? "oui" : "non"],
+    ...caches,
+    ["Dernière erreur", state.lastError ?? "aucune"],
+  ];
+}
+
 /** The whole report as plain text, to paste into a note or a message. */
 export function reportText(date: string, sections: DiagnosticSection[]): string {
   const blocks = sections.map(

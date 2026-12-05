@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBytes, formatSeconds, reportText, timingLines } from "./diagnostics";
+import { formatBytes, formatSeconds, reportText, serviceWorkerLines, timingLines } from "./diagnostics";
 
 describe("formatBytes", () => {
   it.each([
@@ -42,6 +42,47 @@ describe("timingLines", () => {
     expect(timingLines({ backend: 5000 }, null)).toEqual([
       ["Backend prêt", "5 s"],
       ["Téléchargements relancés", "0"],
+    ]);
+  });
+});
+
+describe("serviceWorkerLines", () => {
+  const base = {
+    supported: true as const,
+    disabled: false,
+    active: true,
+    installing: false,
+    waiting: false,
+    controlling: true,
+    caches: [{ name: "compta-1a2b3c", files: 175 }],
+    lastError: null,
+  };
+
+  it("says when the browser has no service worker", () => {
+    expect(serviceWorkerLines({ supported: false })).toEqual([["Service worker", "non pris en charge par ce navigateur"]]);
+  });
+
+  it("shows an active worker with its cache", () => {
+    expect(serviceWorkerLines(base)).toEqual([
+      ["Service worker", "actif"],
+      ["Répond à cette page", "oui"],
+      ["Cache", "compta-1a2b3c : 175 fichiers"],
+      ["Dernière erreur", "aucune"],
+    ]);
+  });
+
+  it("tells a waiting update, a removed worker and an install in progress apart", () => {
+    const status = (changes: object) => serviceWorkerLines({ ...base, ...changes })[0][1];
+    expect(status({ waiting: true })).toBe("actif, une nouvelle version attend la prochaine ouverture");
+    expect(status({ disabled: true, active: false })).toBe("retiré à la main");
+    expect(status({ active: false, installing: true })).toBe("installation en cours");
+    expect(status({ active: false })).toBe("aucun");
+  });
+
+  it("shows no cache and the last error", () => {
+    expect(serviceWorkerLines({ ...base, caches: [], lastError: "échec" }).slice(2)).toEqual([
+      ["Cache", "aucun"],
+      ["Dernière erreur", "échec"],
     ]);
   });
 });

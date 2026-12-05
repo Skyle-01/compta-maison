@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { errorMessage } from "@/lib/api";
-import { type DiagnosticSection, formatBytes, reportText, timingLines } from "@/lib/tablet/diagnostics";
+import { type DiagnosticSection, formatBytes, reportText, serviceWorkerLines, timingLines } from "@/lib/tablet/diagnostics";
+import { serviceWorkerState, toggleServiceWorker } from "@/lib/tablet/serviceWorker";
 import { IS_TABLET } from "@/lib/tablet/target";
 import { databaseStatus, workerDiagnostics } from "@/lib/tablet/workerTransport";
 
@@ -75,6 +76,7 @@ async function gather(database: DiagnosticSection): Promise<DiagnosticSection[]>
         ["Stockage persistant accordé", yesNo(await navigator.storage.persisted())],
       ];
     }),
+    await section("Service worker (ouverture hors ligne)", async () => serviceWorkerLines(await serviceWorkerState())),
     await section("Fichiers de l'application sur la tablette", storedFiles),
   ];
 }
@@ -118,6 +120,18 @@ export default function DiagnosticPage() {
     await refresh();
   }
 
+  // The way out of a faulty service worker: it removes it with its caches (the database is not
+  // touched), or puts it back.
+  async function toggleOffline() {
+    const disabled = await toggleServiceWorker();
+    setMessage(
+      disabled
+        ? "Service worker retiré : l'application demandera le PC à chaque ouverture."
+        : "Service worker remis : il s'installe, rechargez la page ensuite.",
+    );
+    await refresh();
+  }
+
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-semibold">Diagnostic de la tablette</h1>
@@ -130,6 +144,9 @@ export default function DiagnosticPage() {
         </button>
         <button type="button" className="btn-secondary" onClick={askPersistence}>
           Demander le stockage persistant
+        </button>
+        <button type="button" className="btn-secondary" onClick={toggleOffline}>
+          Retirer ou remettre le service worker
         </button>
         {message && (
           <p role="status" className="text-sm text-zinc-600">

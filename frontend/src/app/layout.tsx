@@ -5,6 +5,7 @@ import DataDirGate from "@/components/DataDirGate";
 import { FiltersProvider } from "@/components/FiltersProvider";
 import Nav from "@/components/Nav";
 import TabletDatabaseGate from "@/components/TabletDatabaseGate";
+import TabletServiceWorker from "@/components/TabletServiceWorker";
 import { IS_TABLET } from "@/lib/tablet/target";
 import "./globals.css";
 
@@ -37,6 +38,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <TabletServiceWorker />
         <header className="border-b border-zinc-200 bg-white print:hidden">
           <Nav />
         </header>

@@ -15,9 +15,10 @@ How it was found, so that it can be redone (the probe scripts were throwaway and
 
 - Find out whether it happens on the iPad: reload the installed app many times and read `retries` (needs the on-screen readout of `tablet-diagnostics-page`: there is no Mac, so no Web Inspector).
 - Find the mechanism if it matters: a real reload (F5, pull to refresh) instead of a navigation to the same address, another Edge or Chrome version, a Worker created while the previous document is still unloading. Do not spend time on it if the retries are enough on the iPad.
-- Check the service worker of `tablet-installable-app` against it: a cache filled with `cache.addAll` could be cancelled the same way, so fill it with the same retries.
+- Done on 2026-12-05: the service worker of `tablet-installable-app` fills its cache with the same retries (4 tries, 0.25, 0.5 and 1 s), file by file, not with `cache.addAll`. Not seen to retry yet in the desktop check; the iPad will tell.
 - Delete this item when the iPad shows the retries are enough (or that the iPad does not do it), keeping one line about it in `tablet/worker.mjs` where it already is.
 
 ## Progress
 
 - 2026-11-22: reproduced and worked around (see Context). Final loop of `tablet/check-in-browser.mjs` with the pause between tries: 20 runs, 0 failures, 12 runs needed at least one retry. That rate is much higher than the 1 reload in 10 seen on the probe page, so cancellations are common in the full check (each run reloads the page several times: after loading the database, after replacing it, at every page); every one was recovered after one retry (the logged `retries` was always 1). Earlier, with immediate retries and only the packages covered, 1 run in 9 still failed (a single file cancelled 3 times in the same millisecond), which is why the pause exists.
+- 2026-12-05: on the iPad (iPadOS 27.0.1, WebKit) the four start-ups of the first run (Safari tab, installed app, after a force close, after a restart) all report 0 retries. Four starts are far from "many reloads": the question stays open, to read again over a series of reloads from the « Recharger » button.
