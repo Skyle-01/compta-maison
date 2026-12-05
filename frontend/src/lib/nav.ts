@@ -28,5 +28,9 @@ export const NAV_GROUPS = [
   },
 ] as const;
 
+/** Pages shown greyed out, not clickable, in the tablet build: they only exist to write (import
+ *  statements) or to hand data out (reports), and the tablet is read-only. */
+export const TABLET_GREYED: readonly string[] = ["/import", "/export"];
+
 /** Every page, flat (shared with the guide's coverage test). */
 export const NAV: { href: string; label: string }[] = NAV_GROUPS.flatMap((g) => [...g.items]);

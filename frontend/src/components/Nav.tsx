@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, frenchDate, UNCATEGORIZED_CHANGED } from "@/lib/api";
-import { NAV_GROUPS } from "@/lib/nav";
+import { NAV_GROUPS, TABLET_GREYED } from "@/lib/nav";
+import { IS_TABLET } from "@/lib/tablet/target";
 
 /** The printable report is opened from the Export page, so it keeps « Export » current. */
 function isCurrent(href: string, pathname: string): boolean {
@@ -63,6 +64,18 @@ export default function Nav() {
           <div className="flex gap-3.5">
             {group.items.map(({ href, label }) => {
               const current = isCurrent(href, pathname);
+              if (IS_TABLET && TABLET_GREYED.includes(href)) {
+                return (
+                  <span
+                    key={href}
+                    aria-disabled="true"
+                    title="Indisponible sur la tablette (lecture seule)"
+                    className="-mb-px flex cursor-not-allowed items-center border-b-2 border-transparent pb-2 pt-1 text-sm text-zinc-500"
+                  >
+                    {label}
+                  </span>
+                );
+              }
               return (
                 <Link
                   key={href}

@@ -165,6 +165,68 @@ Le rapport PDF montre, pour chaque mois, une synthèse (cartes, tendance, « Com
 
 Les opérations viennent toujours de `inputs/`. Une copie complète de l'état = « Enregistrer la configuration » + les fichiers de `inputs/`. Si `inputs/` est perdu, l'export des opérations sert de filet : lancez `reset_db.py` avec la variable `COMPTA_INPUTS_DIR` pointant sur le dossier `backups/<date>/inputs/` pour reconstruire la base depuis ces fichiers. La reconstruction d'une base se fait en ligne de commande (`reset_db.py`) : voir le README à la racine du dépôt.
 
+## Installer l'application sur une tablette
+
+L'application peut s'installer sur une tablette (testée sur un iPad, iPadOS 27) pour **consulter** les comptes sans le PC. Elle s'installe comme une application web : aucun compte Apple, aucun magasin d'applications, rien ne passe par internet. Tout se passe sur le réseau de la maison.
+
+Ce que la tablette fait et ne fait pas :
+
+- Elle montre les pages de consultation (Le mois, Budget, Statistiques, Transactions, À classer, Catégories, Règles, Réglages, Aide), à l'horizontale, **en lecture seule** : une action qui modifie la base (classer, enregistrer) est refusée avec un message. « Importer » et « Export » sont grisés dans la navigation : ils servent à écrire ou à sortir des données, ce que la tablette ne fait pas.
+- Elle a sa propre **copie** de la base du PC. La copie va dans un seul sens : le PC reste la référence, et la tablette ne se met à jour que si vous la rechargez (voir plus bas).
+- Une fois installée, elle s'ouvre sans réseau et sans le PC. Le PC n'est nécessaire que pour installer, pour mettre à jour l'application et pour recharger la base.
+
+### Préparer le PC
+
+Ces étapes se font une fois, dans Git Bash et PowerShell, à la racine du dépôt. `<adresse>` est l'adresse du PC qui sert l'application sur le réseau de la maison (`ipconfig`, adresse IPv4). **Réservez cette adresse pour le PC sur la box** : l'application installée et sa base appartiennent à cette adresse, et une adresse qui change donne une application vide.
+
+1. Construisez l'application pour la tablette : `npm run build:tablet --prefix frontend`. La dernière ligne doit être `no private data in out ...` (la construction vérifie qu'aucune donnée privée n'est dans les fichiers servis). La première construction a besoin d'internet, pour télécharger les composants de Python.
+2. Fabriquez les certificats, dans un dossier **en dehors du dépôt** : `bash tablet/make-certificates.sh "$HOME/compta-tablette/tls" <adresse>`. Le navigateur de la tablette n'ouvre en HTTPS que ce qu'un certificat reconnu garantit, et la base ne se garde que sur une page HTTPS : le script fabrique donc un certificat racine privé (que la tablette devra reconnaître, une fois) et un certificat pour le serveur, valables 820 jours. Après ce délai, refaites cette étape et réinstallez le certificat racine sur la tablette.
+3. Démarrez le serveur : `node tablet/serve.mjs "$HOME/compta-tablette/tls"`. Si Windows demande d'autoriser Node sur les réseaux privés, acceptez. Laissez la fenêtre ouverte tant que la tablette installe ou met à jour l'application. Il sert l'application sur `https://<adresse>:8443/` et le certificat racine sur `http://<adresse>:8444/racine.crt`.
+
+Si le PC de développement ne permet pas d'autoriser Node dans le pare-feu, copiez le dossier `frontend/out` (ou le dépôt) sur un autre PC de la maison et lancez le serveur là.
+
+### Installer sur la tablette
+
+La tablette est sur le même réseau Wi-Fi que le PC, qui sert l'application.
+
+1. Dans Safari, ouvrez `http://<adresse>:8444/racine.crt` et autorisez le téléchargement du profil. Dans Réglages, ouvrez le profil téléchargé et installez-le. Puis, dans Réglages > Général > Informations > Réglages des certificats de confiance, activez `compta-maison, racine locale`.
+2. Dans Safari, ouvrez `https://<adresse>:8443/`. Aucun avertissement de certificat ne doit apparaître. « Démarrage de l'application... » s'affiche quelques secondes, puis « Charger la base de données » (la base se charge à l'étape suivante).
+3. Touchez le bouton Partager, puis « Sur l'écran d'accueil ». Ouvrez l'application **depuis cette icône** : elle s'ouvre en plein écran, sans barre de Safari. L'application installée a son propre espace de stockage, distinct de celui de l'onglet Safari : la base se charge dans l'application installée, pas dans l'onglet.
+4. Laissez l'application ouverte, au premier plan, deux minutes : elle télécharge alors tous ses fichiers pour s'ouvrir ensuite sans réseau (environ 20 Mo). La page « Diagnostic de la tablette » (Réglages > « Base de la tablette ») doit dire `Service worker : actif`.
+
+### Charger la base
+
+Ces étapes se font avec **vos vraies données** : suivez-les dans l'ordre. Le minimum de protection :
+
+- La tablette a un **code de verrouillage**.
+- Dans Réglages > Safari > Téléchargements, le dossier est « Sur mon iPad », **pas iCloud Drive** : avec iCloud Drive, le fichier quitterait la tablette.
+- Le fichier ne passe jamais par un courriel, un dossier partagé dans le nuage ou une messagerie : seulement le réseau de la maison (ou une clé USB pour aller jusqu'au PC qui sert l'application).
+- L'application de la tablette et la base doivent venir de **la même version** : la tablette refuse une base dont la structure diffère de celle de l'application installée. Construisez donc l'application pour la tablette (étape 1 plus haut) depuis la même version du dépôt que l'application du PC dont vous copiez la base.
+
+Puis :
+
+1. **Arrêtez l'application du PC** (`./dev.ps1` : Ctrl+C), pour que rien n'écrive dans la base pendant la copie.
+2. Copiez le seul fichier `compta.db` du dossier de données (voir « Réglages > Dossier de données ») dans un dossier en dehors du dépôt, par exemple `$HOME/compta-tablette/`. Ne copiez pas `config/`, `inputs/` ni `backups/` : ils restent sur le PC.
+3. Redémarrez le serveur en lui donnant le fichier à offrir : `node tablet/serve.mjs "$HOME/compta-tablette/tls" --offer "$HOME/compta-tablette/compta.db"`. La dernière ligne affichée est l'adresse du fichier offert.
+4. Sur la tablette, dans Safari, ouvrez `https://<adresse>:8443/fichier/compta.db` et acceptez le téléchargement. Vérifiez dans l'app Fichiers que le fichier est sous « Sur mon iPad > Téléchargements ».
+5. Ouvrez l'application depuis son icône. Sur l'écran « Charger la base de données » (ou, si une base est déjà là, dans Réglages > « Base de la tablette », qui demande confirmation avant de remplacer), choisissez `compta.db`. La page se recharge sur « Le mois ». Si l'application répond par un refus (fichier qui n'est pas une base SQLite, autre version), le message est en français et rien n'est enregistré.
+6. Comparez les quatre cartes d'un mois de « Le mois » (Revenus, Dépenses, Épargne, Reste) avec celles du PC : elles doivent être égales.
+7. **Nettoyez** : dans Fichiers, supprimez `compta.db` de « Sur mon iPad », puis videz « Supprimés récemment » (Fichiers y garde un fichier supprimé 30 jours). La seule copie sur la tablette est alors celle de l'application. Sur le PC, arrêtez le serveur, supprimez la copie de `compta.db` (et celle de la clé USB), puis relancez le serveur sans `--offer` et l'application du PC.
+
+Pour rafraîchir la tablette plus tard (de nouvelles opérations sur le PC), recommencez cette section depuis l'étape 1.
+
+### Ce que la protection ne couvre pas
+
+L'application n'a pas de verrou propre : celui qui tient la tablette **déverrouillée** voit tout. Les fichiers de l'application sont chiffrés par iPadOS tant que la tablette est éteinte ou vient de redémarrer, mais pas contre quelqu'un qui passe l'écran de verrouillage. L'application ne propose aucune fonction qui rend le fichier. On ne sait pas si une sauvegarde de la tablette contient la base de l'application.
+
+### Mettre à jour l'application
+
+Après une nouvelle construction (étape 1 de « Préparer le PC ») et le serveur démarré, ouvrez l'application sur la tablette pour qu'elle télécharge la nouvelle version. Celle-ci n'est utilisée qu'après avoir **fermé l'application de force** (la faire glisser hors du sélecteur d'applications) et l'avoir rouverte : une application seulement en veille compte comme ouverte. La base n'est pas touchée par une mise à jour.
+
+### En cas de problème
+
+Réglages > « Base de la tablette » > « Diagnostic de la tablette » montre l'état de l'application, de la base et du stockage, avec « Copier le rapport » pour le coller dans une note. Si l'application affiche une page blanche hors ligne, mettez la tablette en ligne, ouvrez cette page et appuyez sur « Retirer ou remettre le service worker » : l'application interroge alors le PC à chaque ouverture, comme avant.
+
 ## Aide
 
 Cette page est le guide. Les liens « ? » à côté des titres y renvoient. Le guide se lit aussi sur GitHub, dans `docs/guide.md`.

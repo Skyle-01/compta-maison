@@ -12,6 +12,8 @@ export const GUIDE_ANCHORS = {
   "/export": "export",
   "/settings": "réglages",
   "/aide": "bien-démarrer",
+  // Not a page: the tablet install section, which has no « ? » of its own.
+  "/tablette": "installer-lapplication-sur-une-tablette",
 } as const;
 
 /** Link target of a page's « ? » help link. */
