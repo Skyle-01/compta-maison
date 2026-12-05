@@ -12,10 +12,8 @@ Facts for the steps below:
 
 ## To do / to investigate
 
-- Add the tablet build to the frontend job (`npm run build:tablet`), with the cache of `tablet/dist/cache`.
-- Add `ruff check` and `ruff format --check` on `tablet/` (`tablet/` has no ruff config of its own, so pass `--config backend/pyproject.toml`, for `tablet/` only: with that option ruff sorts the imports of `backend/` differently and flags files that CI accepts).
-- Add a backend job that runs the suite on the Pyodide library versions (the method above) on Python 3.14.
-- Decide with the owner whether the headless-browser check runs in CI (it needs the demo database, a browser and the built export) or stays a manual check before a merge.
+- Read the first CI run after the push: the `pyodide` job (the suite on Python 3.14 with the Pyodide library versions, `ruff` on `tablet/`) and the tablet build in the `frontend` job (cache fill, then `check-no-private-data`, which has only been run on Windows paths) have not run on GitHub yet. Report the added time here.
 - Keep CI green and no slower than needed; report the added time.
 
 ## Progress
+- 2026-12-05: CI written in `.github/workflows/ci.yml`, run locally in pieces, not yet on GitHub. The `frontend` job runs `npm run build:tablet` after `npm run build`, with `tablet/dist/cache` cached by the hash of `tablet/build-assets.mjs` and `frontend/package-lock.json`. A new job `pyodide` (Python 3.14, the Python of Pyodide) runs `ruff check` and `ruff format --check` on `tablet/` with the backend config, installs FastAPI 0.136.1, pydantic 2.12.5, `pydantic-core` 2.41.5, Starlette 1.0.0 and httpx 0.28.1 with `pip install --target`, and runs `pytest` with that folder first on `PYTHONPATH`. Checked here on Windows (CPython 3.12): the same `ruff` commands pass (1 file), `pytest` with those versions passes (488 tests, FastAPI 0.136.1 confirmed loaded), the `cp314` wheel of `pydantic-core` 2.41.5 exists for Linux, the workflow parses as YAML, `npm run build:tablet` passes. The headless-browser check stays manual, before a merge (owner's decision, 2026-12-05).
