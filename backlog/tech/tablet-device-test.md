@@ -40,3 +40,16 @@ On the iPad:
 To bring back: the four reports, and for any step that did not go as expected, what the screen showed.
 
 ## Progress
+
+- 2026-12-05: first run of "First run, step by step" on the iPad Pro 11-inch 2nd generation, iPadOS 27.0.1 (Safari 27.0.1), demo database only. The server ran on another PC than the development one (no administrator rights on this one). Every step went as expected: the root certificate installed and trusted, `https://<address>:8443/` opened with no warning, `demo.db` loaded through the Files picker, every page showed, the app runs in landscape, the navigation fits on one line, nothing is cut or too small for a finger. The owner's own notes: persistent storage granted (step 9), "10.1: 3 to 4 s" (read as the cold start after the force close timed by hand; report C says 6.6 s from the page opening, not reconciled: the page's own figure does not include the time iPadOS takes to launch the app, so a hand figure lower than it is odd).
+
+  | Report | Case | Pyodide loaded | Backend ready | Ready after page opening | Persistent storage | Retries |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | A | Safari tab, after loading the database | 3.1 s | 6.2 s | 6.4 s | no | 0 |
+  | B | icon, first opening, after loading the database again and the button | 3.1 s | 6.2 s | 6.4 s | yes | 0 |
+  | C | icon, after a force close | 3.1 s | 6.3 s | 6.6 s | yes | 0 |
+  | D | icon, after a restart of the iPad | 5.9 s | 10.2 s | 21.6 s | yes | 0 |
+
+  Against the bar of 10 s: fresh install and force close pass (6.4 and 6.6 s). The first opening after a restart does not (21.6 s). In D every Worker step is about 1.8 times slower than in C, and the page figure is 11.4 s above the backend figure (0.2 to 0.3 s in A to C); those 11 s are spent before the Worker starts, in loading the page or its scripts. Explanation from the owner: the app was opened as soon as the home screen showed, before the iPad had settled after the restart; not measured again. The owner's call: no time spent on these timings, the first run worked well (the 3 to 4 s of "10.1" was counted in the head, more like 5 to 6 s). The user agent also changed between C and D (`Macintosh; Intel Mac OS X` in A to C, `Mobile/15E148` in D): not explained, to watch. Database: the same file `compta-1796498907403.db` (128 KB) and the same pointer file in C and D, so it survived the force close and the restart. "Downloads relaunched" is 0 in the four reports.
+  Next (service worker written the same day, see `tablet-installable-app`): the offline run, step by step with the expected results and the reports to bring back, is `docs/tablet-port/offline-test.md` (reports E, F and G, H optional).
+  Not tested yet: offline (the service worker exists since the same day, not run on the iPad), coming back after some minutes and after some hours in another app, a week without opening, replacing the database from Réglages on the iPad, memory and responsiveness of « Le mois » and « À classer » beyond "it works", a second opening after a restart, many reloads for the retries.
