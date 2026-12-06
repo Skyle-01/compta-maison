@@ -8,7 +8,7 @@ Commands below are for PowerShell.
 
 ## 1. On the development PC: make the export and the archive
 
-`<repo>` is the repository folder on this PC. The branch `feat/tablet-port` must be at the commit you want to test.
+`<repo>` is the repository folder on this PC. The branch `main` must be at the commit you want to test (the latest one, unless Claude names another).
 
 ```powershell
 cd <repo>
