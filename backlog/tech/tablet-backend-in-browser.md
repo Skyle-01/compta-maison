@@ -13,7 +13,7 @@ Where it stands (details in Progress): the Worker runs the unchanged `backend/ap
 - Tests inside Pyodide: `TestClient` starts a thread and cannot run there. About 2.6k lines of the suite (`test_categorize`, `test_db`, `test_parsing`, `test_periods`, `test_recompute`, `test_rule_issues`, `test_transfers`, `test_triage`) do not use the `client` fixture and could run in Pyodide under Node with pytest (pytest is in the distribution); for the 3.1k lines that do, write a `TestClient` replacement on `tablet/bridge.py`, or write down why not. Not needed for the first version if the parity script is kept as the check.
 - Parity beyond GET: the 26 GET routes were compared by hand-run scripts that are not in the repository (a collector run under Pyodide and under `TestClient`, compared as JSON). Put that comparison in `tablet/` as a script, and extend it to the write routes with `tablet-edit`.
 - `casefold`: the deposit match of external savings accounts uses it in Python and in SQL (`db.py`, `core/transfers.py`); the demo database has such an account and its dashboard is identical to the desktop one, so the parity run covers it; say so explicitly in the parity script.
-- Python minor version: Pyodide runs CPython 3.14.2, this machine has 3.12 only; CI already tests 3.14 (see `tablet-ci-target`). No local install planned.
+- Python minor version: Pyodide runs CPython 3.14.2, this machine has 3.12 only; CI already tests 3.14 (the `pyodide` job of `.github/workflows/ci.yml`). No local install planned.
 - Writes: lifted on 2026-12-06 (see `tablet-edit`): the Worker runs any method and stores the file after a write.
 
 ## Progress

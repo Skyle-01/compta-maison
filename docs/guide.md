@@ -93,6 +93,7 @@ En haut à droite, le mois (avec « Tous les mois ») et le compte limitent les 
 - **Scinder une opération** : en classement manuel d'une seule opération (isolée, ou ciblée par « Classer seule »), « Scinder » répartit l'opération entre deux catégories : indiquer le montant de la deuxième part et sa catégorie, la première part garde le reste (un ticket de caisse qui mêle courses et maison, par exemple). « Annuler le split » revient à une seule catégorie. Un virement ne se scinde pas, et un groupe entier ne se scinde pas non plus.
 - Au clavier : ↑/↓ changent de groupe, Entrée choisit la catégorie proposée (la suggestion, ou le résultat surligné), une seconde Entrée valide, Alt+M bascule règle / manuel, Échap efface la saisie, puis le choix.
 - « Annuler » (8 secondes, ou Alt+Z) défait le dernier classement.
+- Sur un écran tactile (une tablette), la liste des raccourcis clavier est masquée et les cases, les boutons et les lignes de résultats sont plus grands pour se toucher du doigt ; chaque raccourci a son bouton à l'écran.
 - **Conflit de règles** : en tête de page, les opérations qui correspondent à des règles de catégories différentes. Elles restent sans catégorie (l'application ne choisit pas). Chacune liste les règles en cause, avec un lien vers la recherche de la règle dans « Catégories » pour la corriger, et un sélecteur pour la classer à la main. Lors de la création d'une règle, l'aperçu annonce « N opérations correspondent aussi à la règle X (catégorie Y) » quand elle créerait un conflit.
 - « Virement interne ? » propose d'associer l'opération à son pendant sur un autre compte. Quand une opération ressemble à un virement mais qu'aucun autre compte n'a d'opération correspondante, une ligne explique quoi faire : importer le relevé de l'autre compte, ou, pour un compte sans relevé, lui donner un motif de dépôt dans Réglages.
 - Le compteur à côté de l'onglet « À classer » indique combien d'opérations restent, tous mois et tous comptes confondus.
@@ -171,7 +172,7 @@ L'application peut s'installer sur une tablette (testée sur un iPad, iPadOS 27)
 
 Ce que la tablette fait et ne fait pas :
 
-- Elle montre les pages de l'application, à l'horizontale, et les modifications s'y font comme sur le PC (classer, règles, catégories, objectifs, comptes, virements) : chaque modification est enregistrée sur la tablette avant que l'application réponde. Trois choses sont grisées : « Importer » (il n'y a pas de dossier de relevés sur la tablette), « Export » (les rapports servent à lire les comptes sur une tablette ou un téléphone) et les boutons de « Sauvegarde » de Réglages (ils écrivent dans des dossiers du PC). Les raccourcis clavier de « À classer » ne sont pas encore utilisables sans clavier.
+- Elle montre les pages de l'application, à l'horizontale, et les modifications s'y font comme sur le PC (classer, règles, catégories, objectifs, comptes, virements) : chaque modification est enregistrée sur la tablette avant que l'application réponde. Quatre choses sont grisées : « Importer » (il n'y a pas de dossier de relevés sur la tablette), « Export » (les rapports servent à lire les comptes sur une tablette ou un téléphone), « Exporter CSV » de la page Transactions et les boutons de « Sauvegarde » de Réglages (ils écrivent dans des dossiers du PC). Dans « À classer », les raccourcis demandent un clavier ; sans clavier, chaque action se fait avec les boutons à l'écran.
 - Elle a sa propre **copie** de la base du PC. Le PC et la tablette ne se synchronisent pas : dès que vous modifiez l'un des deux, les deux bases diffèrent. Ce que vous faites sur la tablette ne revient pas sur le PC, et recharger la tablette (voir plus bas) **remplace** sa base, avec ses modifications. **Il n'y a pas encore de sauvegarde de la base de la tablette** : ne modifiez pas vos vraies données sur la tablette avant que cette fonction existe.
 - Une fois installée, elle s'ouvre sans réseau et sans le PC. Le PC n'est nécessaire que pour installer, pour mettre à jour l'application et pour recharger la base.
 
@@ -221,7 +222,7 @@ L'application n'a pas de verrou propre : celui qui tient la tablette **déverrou
 
 ### Mettre à jour l'application
 
-Après une nouvelle construction (étape 1 de « Préparer le PC ») et le serveur démarré, ouvrez l'application sur la tablette pour qu'elle télécharge la nouvelle version. Celle-ci n'est utilisée qu'après avoir **fermé l'application de force** (la faire glisser hors du sélecteur d'applications) et l'avoir rouverte : une application seulement en veille compte comme ouverte. La base n'est pas touchée par une mise à jour.
+Après une nouvelle construction (étape 1 de « Préparer le PC ») et le serveur démarré, ouvrez l'application sur la tablette pour qu'elle télécharge la nouvelle version. Un bandeau en haut de l'écran annonce qu'elle est prête. Elle n'est utilisée qu'après avoir **fermé l'application de force** (la faire glisser hors du sélecteur d'applications) et l'avoir rouverte : une application seulement en veille compte comme ouverte. La base n'est pas touchée par une mise à jour.
 
 ### En cas de problème
 

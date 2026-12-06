@@ -15,6 +15,8 @@ Tous les changements notables de compta-maison sont notés ici. Le format suit [
   - « Où part l'argent » rappelle sous chaque catégorie les descriptions de ses plus grosses dépenses.
   - Le détail par catégorie, le rapport PDF et la page pour téléphone affichent la description de chaque opération.
 
+- Tablette : l'application s'installe sur une tablette, s'ouvre sans réseau et permet de consulter et de modifier une copie des comptes ; l'import et les exports y sont grisés, un bandeau annonce une nouvelle version prête et « À classer » y masque les raccourcis clavier et agrandit ses boutons.
+
 ### Modifié
 
 - Transactions : les filtres et les actions sur les lignes cochées restent en haut de l'écran pendant le défilement.

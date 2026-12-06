@@ -3,6 +3,7 @@ import AccountSelect from "@/components/AccountSelect";
 import CategoryPicker from "@/components/CategoryPicker";
 import { type Category, type RulePreview, shortPath, type Transaction, type UncategorizedGroup } from "@/lib/api";
 import { previewMessage, type SplitForm, splitIncomplete, suggestionReason, type TriageMode } from "@/lib/triage";
+import { TOUCH_BUTTON } from "./touch";
 
 /** The active group's editor state; `key` ties it to its group, so moving to another group starts
  *  from that group's defaults. */
@@ -80,7 +81,7 @@ export default function GroupEditor({
             // The pick stays visible, greyed, while it waits for « Valider »; typing replaces it.
             placeholder={chosen ? shortPath(chosen) : "Catégorie : tapez pour chercher…"}
             aria-label="Chercher une catégorie"
-            className={`w-full rounded border px-2 py-1 ${
+            className={`w-full rounded border px-2 py-1 pointer-coarse:py-3 ${
               chosen
                 ? "border-zinc-300 bg-zinc-100 placeholder:text-zinc-600"
                 : "border-amber-400 bg-white"
@@ -94,7 +95,7 @@ export default function GroupEditor({
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => onChoose(c)}
-                    className={`block w-full px-2 py-1 text-left ${
+                    className={`block w-full px-2 py-1 pointer-coarse:py-3 text-left ${
                       j === d.highlight ? "bg-zinc-100 text-zinc-900" : "text-zinc-700 hover:bg-zinc-50"
                     }`}
                   >
@@ -111,10 +112,10 @@ export default function GroupEditor({
               <button
                 type="button"
                 onClick={() => onChoose(suggested)}
-                className="mt-1 text-left text-xs text-zinc-600 hover:text-zinc-900"
+                className={`mt-1 text-left text-xs text-zinc-600 hover:text-zinc-900 ${TOUCH_BUTTON}`}
               >
                 Suggestion : <span className="font-medium">{shortPath(suggested)}</span> (
-                {suggestionReason(g.suggestion.count, g.suggestion.token)}) · Entrée
+                {suggestionReason(g.suggestion.count, g.suggestion.token)}) <span className="pointer-coarse:hidden">· Entrée</span>
               </button>
             ) : (
               <p className="mt-1 text-xs text-zinc-500">Pas de suggestion : tapez une catégorie.</p>
@@ -123,20 +124,20 @@ export default function GroupEditor({
 
         <div className="flex-1 space-y-2">
           <div className="flex items-center gap-3 text-xs text-zinc-600">
-            <label className="flex items-center gap-1">
+            <label className="flex items-center gap-1 pointer-coarse:min-h-11">
               <input type="radio" checked={d.mode === "rule"} onChange={() => update({ mode: "rule" })} />
               Règle (opérations similaires)
             </label>
-            <label className="flex items-center gap-1">
+            <label className="flex items-center gap-1 pointer-coarse:min-h-11">
               <input type="radio" checked={d.mode === "manual"} onChange={() => update({ mode: "manual" })} />
               {single ? "Cette opération" : subset ? `Ces ${scope.length} opérations cochées` : `Ces ${g.count} opérations`}
             </label>
-            <span className="text-zinc-500">Alt+M</span>
+            <span className="text-zinc-500 pointer-coarse:hidden">Alt+M</span>
             {subset && (
               <button
                 type="button"
                 onClick={() => update({ selected: [], split: null })}
-                className="text-zinc-600 hover:text-zinc-900"
+                className={`text-zinc-600 hover:text-zinc-900 ${TOUCH_BUTTON}`}
               >
                 Revenir aux {g.count} opérations
               </button>
@@ -149,7 +150,7 @@ export default function GroupEditor({
                 <button
                   type="button"
                   onClick={() => update({ split: { category_id: null, amount: "" } })}
-                  className="text-zinc-600 hover:text-zinc-900"
+                  className={`text-zinc-600 hover:text-zinc-900 ${TOUCH_BUTTON}`}
                   title="Répartir l'opération entre deux catégories"
                 >
                   Scinder
@@ -216,7 +217,7 @@ export default function GroupEditor({
             value={d.description}
             onChange={(e) => update({ description: e.target.value })}
             placeholder={d.mode === "rule" ? "Description de la règle (facultatif)" : "Description (facultatif)"}
-            className="w-80 rounded border border-zinc-300 bg-white px-2 py-1 text-xs"
+            className="w-80 rounded border border-zinc-300 bg-white px-2 py-1 text-xs pointer-coarse:py-3"
           />
         </div>
       </div>
@@ -230,7 +231,7 @@ export default function GroupEditor({
             <button
               onClick={() => onSubmit(chosen)}
               disabled={busy || (d.mode === "rule" && !pattern) || (canSplit && splitIncomplete(d.split))}
-              className="btn-primary py-1"
+              className="btn-primary py-1 pointer-coarse:py-3"
               title="Entrée"
             >
               Valider
@@ -241,7 +242,7 @@ export default function GroupEditor({
                 update({ chosen: null });
                 searchRef.current?.focus({ preventScroll: true });
               }}
-              className="text-zinc-600 hover:text-zinc-900"
+              className={`text-zinc-600 hover:text-zinc-900 ${TOUCH_BUTTON}`}
               title="Échap"
             >
               Changer

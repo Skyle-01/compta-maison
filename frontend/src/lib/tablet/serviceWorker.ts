@@ -18,16 +18,20 @@ function isDisabled(): boolean {
 }
 
 /** Registers the service worker at each page load (a no-op when the browser has none, or when the
- *  owner removed it from the diagnostics page). Failures are kept for that page: there is no console. */
-export async function registerServiceWorker(): Promise<void> {
+ *  owner removed it from the diagnostics page). Failures are kept for that page: there is no console.
+ *  `onUpdateWaiting` is called when a new build is installed and waits for the app to be closed. */
+export async function registerServiceWorker(onUpdateWaiting?: () => void): Promise<void> {
   if (!("serviceWorker" in navigator) || isDisabled()) return;
   try {
     const registration = await navigator.serviceWorker.register(SERVICE_WORKER_URL);
+    if (registration.waiting) onUpdateWaiting?.();
     // A failed install (a file that could not be downloaded) only shows as a worker that ends up
     // "redundant". A new build is found later, so watch the workers that appear after the first one too.
     const watch = (worker: ServiceWorker | null) =>
       worker?.addEventListener("statechange", () => {
         if (worker.state === "redundant") lastError = "L'installation hors ligne a échoué (un fichier n'a pas pu être téléchargé).";
+        // Installed while another build is in charge: it waits. The first install has no other build.
+        if (worker.state === "installed" && registration.active) onUpdateWaiting?.();
       });
     watch(registration.installing);
     registration.addEventListener("updatefound", () => watch(registration.installing));

@@ -148,8 +148,9 @@ async function databaseStatus() {
   return { hasDatabase: true };
 }
 
-// Requests run one at a time: a write and the save of the file that follows it must not overlap
-// the next request, or a second write could land in the file between the read and the save.
+// Requests and database loads run one at a time: a write and the save of the file that follows it
+// must not overlap the next request, or a second write could land in the file between the read and
+// the save, and a loaded database must not be replaced by the save of a write still in progress.
 let queue = Promise.resolve();
 function serialised(task) {
   const result = queue.then(task);
@@ -185,7 +186,7 @@ onmessage = async ({ data }) => {
     if (kind === "status") {
       postMessage({ id, ...(await databaseStatus()) });
     } else if (kind === "load-database") {
-      await loadDatabase(data.bytes);
+      await serialised(() => loadDatabase(data.bytes));
       postMessage({ id, loaded: true });
     } else {
       postMessage({ id, ...(await serialised(() => answerRequest(data))) });

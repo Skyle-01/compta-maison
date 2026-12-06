@@ -222,6 +222,25 @@ for (const path of PAGES) {
   }
 }
 
+// C2. What the tablet cannot do is greyed out, not left as a control that fails.
+if (allPassed()) {
+  const disabledButtons = (labels) =>
+    `(() => {
+      const found = [...document.querySelectorAll('button')].filter((b) => ${JSON.stringify(labels)}.includes(b.innerText.trim()));
+      return found.length === ${labels.length} && found.every((b) => b.disabled);
+    })()`;
+  await open("/settings");
+  const greyed = await waitFor(
+    `["Importer", "Export"].every((label) => [...document.querySelectorAll('[aria-disabled=true]')].some((e) => e.innerText.trim() === label))`,
+    60000,
+  );
+  check("« Importer » and « Export » are greyed out in the navigation", greyed !== null);
+  const saves = await waitFor(disabledButtons(["Enregistrer la configuration", "Exporter les opérations en CSV"]), 60000);
+  check("the two « Sauvegarde » buttons of Réglages are disabled", saves !== null);
+  await open("/transactions");
+  check("« Exporter CSV » of Transactions is disabled", (await waitFor(disabledButtons(["Exporter CSV"]), 60000)) !== null);
+}
+
 if (allPassed()) {
   await open("/diagnostic");
   const DIAGNOSTICS = ["Chargée : oui", "Backend prêt", "Prêt après l'ouverture de la page", DATABASE_PREFIX];
@@ -342,6 +361,8 @@ if (allPassed()) {
       90000,
     );
     check("a new build installs next to the running one and waits", waiting !== null);
+    const announced = await waitFor("document.body.innerText.includes('Une nouvelle version de l\\'application est prête')", 30000);
+    check("the app tells a new version is ready", announced !== null);
     await open("/diagnostic");
     const told = await waitFor("document.body.innerText.includes('une nouvelle version attend la prochaine ouverture')", 90000);
     check("the diagnostics page tells a new version is waiting", told !== null);
