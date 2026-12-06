@@ -21,8 +21,11 @@ if (-not (Test-Path $python)) {
 $procs = @()
 try {
     Write-Host "Starting backend on http://localhost:8000 ..." -ForegroundColor Cyan
+    # --timeout-keep-alive: the frontend's /api proxy drops an idle connection after 5 s, which is
+    # also uvicorn's default. A request sent at that moment was lost (« Serveur injoignable »), so
+    # uvicorn must keep its connections longer than the proxy does.
     $procs += Start-Process -FilePath $python `
-        -ArgumentList @("-m", "uvicorn", "app.main:app", "--port", "8000", "--reload") `
+        -ArgumentList @("-m", "uvicorn", "app.main:app", "--port", "8000", "--reload", "--timeout-keep-alive", "120") `
         -WorkingDirectory (Join-Path $root "backend") -NoNewWindow -PassThru
 
     Write-Host "Starting frontend on http://localhost:3000 ..." -ForegroundColor Cyan

@@ -78,7 +78,7 @@ Business rules:
 # Backend
 .venv/Scripts/pip install -r backend/requirements-dev.txt          # runtime + pytest/ruff
 .venv/Scripts/python backend/scripts/reset_db.py --source defaults   # FIRST-TIME bootstrap: fresh DB from config/ (else the data/ example) + import all inputs/*.csv
-cd backend && ../.venv/Scripts/python -m uvicorn app.main:app --port 8000 --reload
+cd backend && ../.venv/Scripts/python -m uvicorn app.main:app --port 8000 --reload --timeout-keep-alive 120   # the keep-alive: see the comment in dev.ps1
 
 # Frontend
 npm run dev --prefix frontend                          # http://localhost:3000, proxies /api -> :8000

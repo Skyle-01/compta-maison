@@ -75,7 +75,7 @@ your own `accounts.csv` their account names no longer resolve).
      first budget month; after changing it, rebuild with `reset_db.py`.
 3. Build the database: `python backend/scripts/reset_db.py --source defaults`.
 4. Run it: `./dev.ps1` (Windows), or in two terminals
-   `cd backend && python -m uvicorn app.main:app --port 8000` and `npm run dev --prefix frontend`.
+   `cd backend && python -m uvicorn app.main:app --port 8000 --timeout-keep-alive 120` and `npm run dev --prefix frontend`.
    Open http://localhost:3000.
 
 After that, import new statements from the Import page: each upload is also copied to `inputs/`

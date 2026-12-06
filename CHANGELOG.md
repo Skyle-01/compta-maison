@@ -21,6 +21,7 @@ Tous les changements notables de compta-maison sont notés ici. Le format suit [
 
 ### Corrigé
 
+- Une page n'affiche plus par moments « Serveur injoignable » ou « Erreur 500 » après quelques secondes sans action, alors que l'application tourne.
 - Règles : la liste des catégories d'une règle n'est plus coupée quand peu de règles sont affichées.
 
 ## [0.3.0] - 2026-11-21
