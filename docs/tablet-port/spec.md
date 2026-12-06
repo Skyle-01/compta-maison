@@ -18,7 +18,7 @@ Run compta-maison on an iPad (and later on Android tablets), installed on the de
 - Protection of the real data: a minimum from the start, not nothing, no encryption project yet. Minimum accepted on 2026-12-03 and written out on 2026-12-05:
   - The iPad has a passcode.
   - The real `compta.db` reaches the iPad over the home network or a cable, never through a cloud folder or the host of the app. In the Files app it sits under « Sur mon iPad », not iCloud Drive, and it is deleted from there once loaded, so the only copy on the iPad is in the app's own storage. The copy left on the PC that served it is the owner's to delete.
-  - The app has no function that gives the file back (true while the tablet build only reads). `tablet-edit` and `tablet-database-backup` must re-read this line before they add an export.
+  - The app has no function that gives the file back (true until the database export of `tablet-database-backup` is built; the tablet has been editable since 2026-12-06). `tablet-edit` and `tablet-database-backup` must re-read this line before they add an export.
   - `tablet/check-no-private-data.mjs` passes on every build served to the tablet (it runs at the end of `npm run build:tablet`).
   - The real database is copied only after the go on the demo data (given on 2026-12-05).
   - What iPadOS does with that storage (read from Apple on 2026-12-05): [Apple Platform Security](https://support.apple.com/guide/security/secb010e978a/web) says the default class for third-party app data is "protected until first user authentication": the files are encrypted, but once the iPad has been unlocked since it started, the key stays in memory while it is locked. The class that WebKit gives to the storage of a home-screen web app (OPFS) is not documented: no Apple or WebKit page says it. So assume this class at best. The passcode protects an iPad that was just restarted or is switched off, and the lock screen protects the rest; the file is not protected against someone who gets past the lock screen.
@@ -159,4 +159,4 @@ Importing statements on the tablet, syncing or merging data between the PC and t
 
 ## 10. Open questions for the owner
 
-The remaining open questions sit in the backlog items that need them (`tablet-load-database`, `tablet-hosting`). The list of items is in `backlog/feat/tablet-port.md`.
+The remaining open questions sit in the backlog items that need them (`tablet-load-database`). The list of items is in `backlog/feat/tablet-port.md`.

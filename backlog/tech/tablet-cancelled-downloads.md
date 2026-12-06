@@ -13,7 +13,7 @@ How it was found, so that it can be redone (the probe scripts were throwaway and
 
 ## To do / to investigate
 
-- Find out whether it happens on the iPad: reload the installed app many times and read `retries` (needs the on-screen readout of `tablet-diagnostics-page`: there is no Mac, so no Web Inspector).
+- Find out whether it happens on the iPad: reload the installed app many times and read `retries` (read it on the diagnostics page: there is no Mac, so no Web Inspector).
 - Find the mechanism if it matters: a real reload (F5, pull to refresh) instead of a navigation to the same address, another Edge or Chrome version, a Worker created while the previous document is still unloading. Do not spend time on it if the retries are enough on the iPad.
 - Done on 2026-12-05: the service worker of `tablet-installable-app` fills its cache with the same retries (4 tries, 0.25, 0.5 and 1 s), file by file, not with `cache.addAll`. Not seen to retry yet in the desktop check; the iPad will tell.
 - Delete this item when the iPad shows the retries are enough (or that the iPad does not do it), keeping one line about it in `tablet/worker.mjs` where it already is.

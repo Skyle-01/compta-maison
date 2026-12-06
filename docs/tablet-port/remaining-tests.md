@@ -111,7 +111,7 @@ Same as step 6 with 30 days (day 0 is the last time you open the app, which may 
 
 - Low storage on the iPad: not planned (WebKit's warning is hard to reproduce); noted in `tablet-database-persistence`.
 - The time of `recompute_all` and writes: for the edit version.
-- The PC-side tasks (CI, the user guide, the read-only mode of the interface) are for Claude, not for you.
+- The PC-side tasks (CI, the user guide, editing on the tablet) are for Claude, not for you.
 - The WebKit check on Windows (Playwright) agreed earlier: not needed once the iPad itself has answered.
 
 ## Results sheet

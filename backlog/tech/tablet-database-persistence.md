@@ -4,7 +4,7 @@
 
 The database must not live in IndexedDB: reports show WebView and Safari storage being wiped on iOS (low storage, some OS updates, a week without use for sites not on the home screen). The sources are in `docs/tablet-port/spec.md` section 5, mostly community reports, and none covers iPadOS 27. The mechanism: SQLite runs on Pyodide's in-memory file system and the file lives in the browser's origin-private file system (OPFS), read and written from the Worker with `createSyncAccessHandle` (Safari on iOS 15.2 and later, Workers only).
 
-Done on desktop Edge (details in Progress): `tablet/opfs-store.mjs` writes a new database under a new name, reads it back, switches a pointer file and deletes the old one; `tablet/worker.mjs` copies the file into memory at start; with no usable file the app shows the loading screen (`tablet-load-database`) and never starts on an empty database. The first version is read-only, so nothing is written back after the load. Umbrella: `backlog/feat/tablet-port.md`.
+Done on desktop Edge (details in Progress): `tablet/opfs-store.mjs` writes a new database under a new name, reads it back, switches a pointer file and deletes the old one; `tablet/worker.mjs` copies the file into memory at start; with no usable file the app shows the loading screen (`tablet-load-database`) and never starts on an empty database. Until 2026-12-06 nothing was written back after the load; since then the Worker stores the file again after each successful write (`tablet/worker.mjs`). Umbrella: `backlog/feat/tablet-port.md`.
 
 ## To do / to investigate
 

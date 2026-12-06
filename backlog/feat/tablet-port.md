@@ -9,7 +9,7 @@ Working notes for every session:
 - The owner runs another project on ports 8000 and 5174: use other ports for any server started here.
 - Read the spec first; do not re-open a decision listed below without a new fact.
 - Facts about iOS and WebKit in the spec come from older OS versions: re-check them on the device.
-- There is no Mac, so no Safari Web Inspector for the iPad: every number from the device must be readable on its screen (`tech/tablet-diagnostics-page`).
+- There is no Mac, so no Safari Web Inspector for the iPad: every number from the device must be readable on its screen (the diagnostics page, built and read on the iPad).
 - The desktop check of the whole tablet build is `tablet/check-in-browser.mjs` (headless Edge, demo database); it says nothing about WebKit.
 - An app installed on the home screen keeps its storage apart from Safari's ([WebKit tracking prevention](https://webkit.org/tracking-prevention/), [web.dev](https://web.dev/articles/storage-for-the-web); older sources, to confirm on iPadOS 27). So a database loaded in a Safari tab is not in the installed app, and only a test started from the icon says anything about storage.
 
@@ -35,9 +35,9 @@ Working notes for every session:
 
 Order is a suggestion, not a priority. Items marked "later" are listed so that nothing is lost.
 
-Done and deleted: the technology research (result in spec section 5), the transport seam and the minimum data protection (final wording and what stays unprotected in spec section 2, 2026-12-05).
+Done and deleted: the technology research (result in spec section 5), the transport seam and the minimum data protection (final wording and what stays unprotected in spec section 2, 2026-12-05), the HTTPS hosting from the PC and the diagnostics page (2026-12-06).
 
-Open, with Pyodide as the working stack until the iPad test confirms it: `tech/tablet-backend-in-browser`, `tech/tablet-database-persistence`, `tech/tablet-hosting`, `tech/tablet-diagnostics-page`, `tech/tablet-cancelled-downloads`, `tech/tablet-platform-adapters`, `feat/tablet-installable-app`, `feat/tablet-all-views-landscape`, `feat/tablet-load-database`, `tech/tablet-device-test` (the protocol used by the others), `tech/tablet-ci-target`.
+Open, with Pyodide as the working stack until the iPad test confirms it: `tech/tablet-backend-in-browser`, `tech/tablet-database-persistence`, `tech/tablet-cancelled-downloads`, `tech/tablet-platform-adapters`, `feat/tablet-installable-app`, `feat/tablet-all-views-landscape`, `feat/tablet-load-database`, `tech/tablet-device-test` (the protocol used by the others), `tech/tablet-ci-target`.
 
 Order agreed with the owner on 2026-12-03, after the audit: the small fixes the audit found and the diagnostics page with the web app manifest, the HTTPS server on the home network and a first run on the iPad (does Pyodide start, the timings), then the offline service worker and the storage tests from the home-screen icon. The result is the go or no-go for the stack, decided before the rest of the product work (landscape layout, guide, CI) and before the real database is copied.
 

@@ -6,7 +6,7 @@ The only way to know what the iPad does is to test on it: iPad Pro 11-inch 2nd g
 
 ## To do / to investigate
 
-- Prerequisites: a host over HTTPS (`tablet-hosting`) and the diagnostics page (`tablet-diagnostics-page`). Until both exist, nothing here can start.
+- Prerequisites: a host over HTTPS and the diagnostics page, both built and used on the iPad (the two backlog items were deleted on 2026-12-06).
 - First run, in a Safari tab: only what does not depend on storage (does Pyodide start, the start-up timings, the pages with the demo database). A Safari tab and the installed app do not share their storage (see the umbrella's working notes), so a tab says nothing about the database surviving or about `navigator.storage.persist()`.
 - Install: open the hosted app in Safari, add it to the home screen, open it from the icon: full screen, no Safari bar, landscape. Every storage test below starts from the icon, and the diagnostics page says which of the two is running.
 - Load a database: after the install, from the icon, on the loading screen, with the file from the PC; first with the demo database. Check the file picker of iPadOS gives the file (Files app), and which route brings the file to the iPad (`tablet-load-database`).

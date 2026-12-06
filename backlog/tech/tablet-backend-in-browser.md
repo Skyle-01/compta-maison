@@ -4,7 +4,7 @@
 
 On the tablet there is no server: the backend logic runs inside the page, in a Web Worker. The stack is Pyodide (the existing Python in WebAssembly) in a Worker, chosen by the owner after the research (`docs/tablet-port/spec.md` section 5), subject to the iPad test; the fall-back is a TypeScript rewrite on SQLite WebAssembly, a full fork that is the owner's decision. The money logic must stay identical to the desktop one, including the frozen import hash (`TestDefaultFormatFrozen` in `backend/tests/test_parsing.py`). Umbrella: `backlog/feat/tablet-port.md`.
 
-Where it stands (details in Progress): the Worker runs the unchanged `backend/app` (`tablet/worker.mjs`, `tablet/bridge.py`, `tablet/build-assets.mjs`; the page side is `frontend/src/lib/tablet/workerTransport.ts`), read-only. On desktop Edge all 11 pages open with the demo database, the 26 GET routes of the pages return the same JSON as the desktop backend, and the unchanged test suite passes on the library versions Pyodide ships. Nothing has run on the iPad.
+Where it stands (details in Progress): the Worker runs the unchanged `backend/app` (`tablet/worker.mjs`, `tablet/bridge.py`, `tablet/build-assets.mjs`; the page side is `frontend/src/lib/tablet/workerTransport.ts`; read-only until 2026-12-06, writes work since, see `tablet-edit`). On desktop Edge all 11 pages open with the demo database, the 26 GET routes of the pages return the same JSON as the desktop backend, and the unchanged test suite passes on the library versions Pyodide ships. Nothing has run on the iPad.
 
 ## To do / to investigate
 

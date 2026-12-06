@@ -1,6 +1,6 @@
 # Tablet: copy the real database to the iPad
 
-Third run on the iPad, after the offline run (`docs/tablet-port/offline-test.md`). It puts a copy of the real `compta.db` in the installed app. The minimum protection it follows is in `docs/tablet-port/spec.md` section 2. The copy is one-way: the PC stays the reference and the tablet only consults. To refresh the tablet later, do this procedure again.
+Third run on the iPad, after the offline run (`docs/tablet-port/offline-test.md`). It puts a copy of the real `compta.db` in the installed app. The minimum protection it follows is in `docs/tablet-port/spec.md` section 2. The copy goes from the PC to the tablet only, and the tablet is editable since 2026-12-06 with no backup yet: **do not edit the real copy on the iPad until the database export exists** (`backlog/feat/tablet-database-backup.md`). To refresh the tablet later, do this procedure again.
 
 Never write the real path of the data folder, the file or its figures in a tracked file, a commit message or a chat. `<data folder>` below is the folder that holds `compta.db` on the development PC.
 

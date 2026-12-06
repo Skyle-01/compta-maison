@@ -2,7 +2,7 @@
 
 ## Context
 
-The Export page offers a printable PDF report at `/rapport` (`window.print()`), a self-contained HTML page for a phone (`lib/mobileReport.ts`, saved as a Blob), CSV exports of transactions, and the configuration and statement exports of Réglages. In a home-screen web app, printing and downloading may not behave as in a browser tab, and none of it is verified on iPadOS 27. These are not part of the first version (read-only views). Depends on `tablet-platform-adapters`. Umbrella: `backlog/feat/tablet-port.md`.
+The Export page offers a printable PDF report at `/rapport` (`window.print()`), a self-contained HTML page for a phone (`lib/mobileReport.ts`, saved as a Blob), CSV exports of transactions, and the configuration and statement exports of Réglages. In a home-screen web app, printing and downloading may not behave as in a browser tab, and none of it is verified on iPadOS 27. Owner decision, 2026-12-06: the Export and Import pages stay greyed out on the tablet (the reports are what one sends to a tablet or a phone, so they are useless on it; import never comes to the tablet), which leaves only what the tablet itself would hand out (the database export of `tablet-database-backup`). Depends on `tablet-platform-adapters`. Umbrella: `backlog/feat/tablet-port.md`.
 
 ## To do / to investigate
 
