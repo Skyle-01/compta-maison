@@ -1,7 +1,7 @@
 """Runs inside Pyodide, in the tablet's Web Worker: calls the unchanged backend in-process.
 
 No uvicorn and no socket: a request becomes an ASGI scope handed straight to the FastAPI app.
-`worker.mjs` calls `start` once, then `get` for each request, and `check_database` on a file the
+`worker.mjs` calls `start` once, then `request` for each request, and `check_database` on a file the
 owner wants to load.
 """
 
@@ -38,19 +38,25 @@ async def start(db_path: str) -> None:
     await _lifespan.__aenter__()
 
 
-async def get(path: str) -> tuple[int, list[list[str]], bytes]:
-    """One GET request: (status, [[header name, value], ...], body)."""
+async def request(
+    method: str, path: str, body: str | None = None, content_type: str | None = None
+) -> tuple[int, list[list[str]], bytes]:
+    """One request: (status, [[header name, value], ...], body). `body` is the text of a JSON body."""
     raw_path, _, query = path.partition("?")
+    payload = body.encode() if body else b""
+    headers_in = [(b"content-type", content_type.encode())] if content_type else []
+    if payload:
+        headers_in.append((b"content-length", str(len(payload)).encode()))
     scope = {
         "type": "http",
         "asgi": {"version": "3.0"},
         "http_version": "1.1",
-        "method": "GET",
+        "method": method,
         "scheme": "http",
         "path": raw_path,
         "raw_path": raw_path.encode(),
         "query_string": query.encode(),
-        "headers": [],
+        "headers": headers_in,
         "server": ("localhost", 80),
         "client": ("127.0.0.1", 0),
         "root_path": "",
@@ -58,13 +64,13 @@ async def get(path: str) -> tuple[int, list[list[str]], bytes]:
     request_sent = False
     status = 500
     headers: list[list[str]] = []
-    body = bytearray()
+    response_body = bytearray()
 
     async def receive():
         nonlocal request_sent
         if not request_sent:
             request_sent = True
-            return {"type": "http.request", "body": b"", "more_body": False}
+            return {"type": "http.request", "body": payload, "more_body": False}
         return {"type": "http.disconnect"}
 
     async def send(message):
@@ -73,10 +79,10 @@ async def get(path: str) -> tuple[int, list[list[str]], bytes]:
             status = message["status"]
             headers.extend([k.decode("latin-1"), v.decode("latin-1")] for k, v in message["headers"])
         elif message["type"] == "http.response.body":
-            body.extend(message.get("body", b""))
+            response_body.extend(message.get("body", b""))
 
     await _app(scope, receive, send)
-    return status, headers, bytes(body)
+    return status, headers, bytes(response_body)
 
 
 def _schema(conn: sqlite3.Connection) -> dict[str, list[str]]:

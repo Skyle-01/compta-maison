@@ -4,10 +4,10 @@ import type { Transport } from "../api";
 // the database file (tablet/worker.mjs, copied to /tablet/ by `npm run build:tablet`).
 const WORKER_URL = "/tablet/worker.mjs";
 
-export const READ_ONLY_MESSAGE = "La tablette sert à consulter : les modifications se font sur le PC.";
+export const UNSUPPORTED_BODY_MESSAGE = "Cette action n'est pas disponible sur la tablette.";
 
 type WorkerMessage =
-  | { kind: "get"; path: string }
+  | { kind: "request"; method: string; path: string; body?: string; contentType?: string }
   | { kind: "status" }
   | { kind: "load-database"; bytes: Uint8Array };
 
@@ -91,15 +91,20 @@ export async function loadDatabase(bytes: Uint8Array): Promise<void> {
   if ("error" in reply) throw new Error(reply.error.message);
 }
 
-/** Read-only for now: every request but a GET gets the French refusal the pages print. */
+/** Sends the request to the Worker. A write is stored on the tablet before the answer comes back.
+ *  Only a text body (JSON) goes through: a file upload (the Import page) has no tablet route. */
 export const workerTransport: Transport = async (path, init) => {
-  if ((init?.method ?? "GET") !== "GET") {
-    return Response.json({ detail: READ_ONLY_MESSAGE }, { status: 405 });
+  const body = init?.body;
+  if (body != null && typeof body !== "string") {
+    return Response.json({ detail: UNSUPPORTED_BODY_MESSAGE }, { status: 405 });
   }
-  const reply = await ask({ kind: "get", path });
+  const contentType = new Headers(init?.headers).get("Content-Type") ?? undefined;
+  const reply = await ask({ kind: "request", method: init?.method ?? "GET", path, body: body ?? undefined, contentType });
   if ("error" in reply) {
-    // "failed" is an unexpected failure; the other codes say the tablet has no usable database.
-    return Response.json({ detail: reply.error.message }, { status: reply.error.code === "failed" ? 500 : 409 });
+    // "no-database" and "invalid-database" say the tablet has no usable database; any other code
+    // ("failed", "not-saved") is a failure of the Worker.
+    const noDatabase = reply.error.code === "no-database" || reply.error.code === "invalid-database";
+    return Response.json({ detail: reply.error.message }, { status: noDatabase ? 409 : 500 });
   }
   if (!("status" in reply)) throw new TypeError("Unexpected worker reply");
   return new Response(reply.status === 204 ? null : (reply.body as BodyInit), {

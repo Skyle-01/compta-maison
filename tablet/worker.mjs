@@ -1,10 +1,10 @@
 // Web Worker of the tablet app: runs the unchanged Python backend (Pyodide), keeps the database
 // file in OPFS and answers the page's transport (frontend/src/lib/tablet/workerTransport.ts).
 //
-// Messages in:  { id, kind: "get", path }                   one GET request
+// Messages in:  { id, kind: "request", method, path, body?, contentType? }   one request
 //               { id, kind: "status" }                      is a database loaded?
 //               { id, kind: "load-database", bytes }        check a file, then make it the database
-// Messages out: { id, status, headers, body }               the response to a GET
+// Messages out: { id, status, headers, body }               the response to a request
 //               { id, hasDatabase, problem? }               the answer to a status (problem: the French
 //                                                           reason why the stored database cannot be used)
 //               { id, loaded: true }                        the database was loaded
@@ -148,6 +148,37 @@ async function databaseStatus() {
   return { hasDatabase: true };
 }
 
+// Requests run one at a time: a write and the save of the file that follows it must not overlap
+// the next request, or a second write could land in the file between the read and the save.
+let queue = Promise.resolve();
+function serialised(task) {
+  const result = queue.then(task);
+  queue = result.catch(() => {});
+  return result;
+}
+
+/** One request to the backend. After a write that went through, the database file is stored in OPFS
+ *  before the answer goes back, so an answer of success means the change survives a restart. */
+async function answerRequest({ method, path, body, contentType }) {
+  const bridge = await backend;
+  const proxy = await bridge.request(method, path, body, contentType);
+  const [status, headers, responseBody] = proxy.toJs();
+  proxy.destroy();
+  if (method !== "GET" && status < 400) {
+    const { py } = await getRuntime();
+    try {
+      await saveDatabase(py.FS.readFile(DATABASE_PATH));
+    } catch {
+      // The change is in memory only: a reload brings back the last file that was stored.
+      throw new RequestError(
+        "not-saved",
+        "La modification n'a pas pu être enregistrée sur la tablette. Rechargez la page : la dernière version enregistrée sera reprise.",
+      );
+    }
+  }
+  return { status, headers, body: responseBody };
+}
+
 onmessage = async ({ data }) => {
   const { id, kind } = data;
   try {
@@ -157,11 +188,7 @@ onmessage = async ({ data }) => {
       await loadDatabase(data.bytes);
       postMessage({ id, loaded: true });
     } else {
-      const bridge = await backend;
-      const proxy = await bridge.get(data.path);
-      const [status, headers, body] = proxy.toJs();
-      proxy.destroy();
-      postMessage({ id, status, headers, body });
+      postMessage({ id, ...(await serialised(() => answerRequest(data))) });
     }
   } catch (e) {
     const known = e instanceof RequestError;

@@ -42,7 +42,7 @@ export default function TabletDatabaseGate({ children }: { children: React.React
       <p className="text-sm text-zinc-600">
         Arrêtez l&apos;application sur le PC, copiez le fichier{" "}
         <code className="rounded bg-zinc-100 px-1 text-zinc-700">compta.db</code> de son dossier de données, puis choisissez-le
-        ici. Le PC reste la référence : la tablette sert à consulter une copie.
+        ici. La tablette garde ensuite sa propre copie : ce que vous y modifiez ne revient pas sur le PC.
       </p>
       <DatabaseLoader replacing={false} />
       <p>

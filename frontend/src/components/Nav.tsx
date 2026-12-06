@@ -69,7 +69,7 @@ export default function Nav() {
                   <span
                     key={href}
                     aria-disabled="true"
-                    title="Indisponible sur la tablette (lecture seule)"
+                    title="Indisponible sur la tablette"
                     className="-mb-px flex cursor-not-allowed items-center border-b-2 border-transparent pb-2 pt-1 text-sm text-zinc-500"
                   >
                     {label}

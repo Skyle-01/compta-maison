@@ -28,8 +28,8 @@ export const NAV_GROUPS = [
   },
 ] as const;
 
-/** Pages shown greyed out, not clickable, in the tablet build: they only exist to write (import
- *  statements) or to hand data out (reports), and the tablet is read-only. */
+/** Pages shown greyed out, not clickable, in the tablet build: Import has no route there (no statement
+ *  folder), and the reports of Export are what one sends to a tablet or a phone, so they are useless on it. */
 export const TABLET_GREYED: readonly string[] = ["/import", "/export"];
 
 /** Every page, flat (shared with the guide's coverage test). */

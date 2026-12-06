@@ -182,7 +182,8 @@ async function pickFile(path) {
 const results = [];
 const check = (name, ok, detail) => results.push({ name, ok, detail });
 const allPassed = () => results.every((r) => r.ok);
-const LOADING_SCREEN = "document.body.innerText.includes('Charger la base de données')";
+// The h1 only: the guide (Aide) quotes this title in its text.
+const LOADING_SCREEN = "(document.querySelector('h1')?.innerText === 'Charger la base de données')";
 const DASHBOARD_SHOWN = `document.querySelector('h1') && !${LOADING_SCREEN} && !document.body.innerText.includes('Chargement')`;
 
 await launch(9333);
@@ -243,6 +244,32 @@ if (allPassed()) {
   check("the app works on the replaced database", (await waitFor(DASHBOARD_SHOWN, 90000)) !== null);
 }
 
+// D2. A write is stored before its answer comes back: a Worker started afterwards reads it from OPFS.
+// Each request goes through a Worker of its own, since the page's Worker keeps what it loaded at start.
+const freshWorkerRequest = (method, path, body) =>
+  evaluate(
+    `new Promise((resolve, reject) => {
+      const w = new Worker('/tablet/worker.mjs', { type: 'module' });
+      w.onmessage = ({ data }) => {
+        if (data.id !== 1) return;
+        w.terminate();
+        resolve({ status: data.status ?? data.error?.code, text: data.body ? new TextDecoder().decode(data.body) : '' });
+      };
+      w.onerror = (e) => reject(new Error(e.message));
+      w.postMessage({ id: 1, kind: 'request', method: ${JSON.stringify(method)}, path: ${JSON.stringify(path)}, body: ${JSON.stringify(body) ?? "undefined"}, contentType: 'application/json' });
+    })`,
+    true,
+  );
+const CATEGORY_NAME = "Essai tablette";
+let createdCategoryId = null;
+if (allPassed()) {
+  const created = await freshWorkerRequest("POST", "/api/categories", JSON.stringify({ name: CATEGORY_NAME }));
+  createdCategoryId = created.status === 201 ? JSON.parse(created.text).id : null;
+  check("a write is answered with its normal status (a category is created)", createdCategoryId !== null, String(created.status));
+  const listed = await freshWorkerRequest("GET", "/api/categories");
+  check("a Worker started after the write reads it from the stored database", listed.text.includes(CATEGORY_NAME));
+}
+
 // E. A forced close of the browser (no clean shutdown) loses nothing: same profile, new process.
 if (allPassed()) {
   killEdge();
@@ -251,6 +278,12 @@ if (allPassed()) {
   await launch(9334);
   await open("/");
   check("the database survives a forced close of the browser", (await waitFor(DASHBOARD_SHOWN, 90000)) !== null);
+  const kept = await freshWorkerRequest("GET", "/api/categories");
+  check("a write survives a forced close of the browser", kept.text.includes(CATEGORY_NAME));
+  const removed = await freshWorkerRequest("DELETE", `/api/categories/${createdCategoryId}`);
+  check("a delete is answered 204", removed.status === 204, String(removed.status));
+  const gone = await freshWorkerRequest("GET", "/api/categories");
+  check("a deleted category is gone for the next Worker", !gone.text.includes(CATEGORY_NAME));
 }
 
 // G. Offline: once the service worker has stored the whole export, the server is stopped and every

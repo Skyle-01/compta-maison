@@ -598,6 +598,11 @@ function BackupSection() {
   return (
     <section id="sauvegarde" className={SECTION_CLASS}>
       <h2 className="text-base font-semibold">Sauvegarde</h2>
+      {IS_TABLET && (
+        <p className="text-sm text-zinc-600">
+          Indisponible sur la tablette : ces fichiers s&apos;écrivent dans des dossiers du PC.
+        </p>
+      )}
       <SectionError message={error} onClose={() => setError(null)} />
       <p className="text-sm text-zinc-500">
         Enregistre les comptes, catégories, règles, modifications manuelles et marqueurs de virement
@@ -610,7 +615,7 @@ function BackupSection() {
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-zinc-200 bg-white p-4 text-sm">
         <button
           onClick={save}
-          disabled={saving}
+          disabled={saving || IS_TABLET}
           className="btn-primary"
         >
           {saving ? "Enregistrement…" : "Enregistrer la configuration"}
@@ -626,7 +631,7 @@ function BackupSection() {
         <code className="mx-1 rounded bg-zinc-100 px-1 text-zinc-700">inputs/</code>.
       </p>
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-zinc-200 bg-white p-4 text-sm">
-        <button onClick={exportStatements} disabled={exporting} className="btn-secondary">
+        <button onClick={exportStatements} disabled={exporting || IS_TABLET} className="btn-secondary">
           {exporting ? "Export…" : "Exporter les opérations en CSV"}
         </button>
         {exported && <p className="flex-1 text-zinc-600">{exported}</p>}

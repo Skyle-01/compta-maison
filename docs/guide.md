@@ -167,12 +167,12 @@ Les opérations viennent toujours de `inputs/`. Une copie complète de l'état =
 
 ## Installer l'application sur une tablette
 
-L'application peut s'installer sur une tablette (testée sur un iPad, iPadOS 27) pour **consulter** les comptes sans le PC. Elle s'installe comme une application web : aucun compte Apple, aucun magasin d'applications, rien ne passe par internet. Tout se passe sur le réseau de la maison.
+L'application peut s'installer sur une tablette (testée sur un iPad, iPadOS 27) pour consulter et modifier les comptes sans le PC. Elle s'installe comme une application web : aucun compte Apple, aucun magasin d'applications, rien ne passe par internet. Tout se passe sur le réseau de la maison.
 
 Ce que la tablette fait et ne fait pas :
 
-- Elle montre les pages de consultation (Le mois, Budget, Statistiques, Transactions, À classer, Catégories, Règles, Réglages, Aide), à l'horizontale, **en lecture seule** : une action qui modifie la base (classer, enregistrer) est refusée avec un message. « Importer » et « Export » sont grisés dans la navigation : ils servent à écrire ou à sortir des données, ce que la tablette ne fait pas.
-- Elle a sa propre **copie** de la base du PC. La copie va dans un seul sens : le PC reste la référence, et la tablette ne se met à jour que si vous la rechargez (voir plus bas).
+- Elle montre les pages de l'application, à l'horizontale, et les modifications s'y font comme sur le PC (classer, règles, catégories, objectifs, comptes, virements) : chaque modification est enregistrée sur la tablette avant que l'application réponde. Trois choses sont grisées : « Importer » (il n'y a pas de dossier de relevés sur la tablette), « Export » (les rapports servent à lire les comptes sur une tablette ou un téléphone) et les boutons de « Sauvegarde » de Réglages (ils écrivent dans des dossiers du PC). Les raccourcis clavier de « À classer » ne sont pas encore utilisables sans clavier.
+- Elle a sa propre **copie** de la base du PC. Le PC et la tablette ne se synchronisent pas : dès que vous modifiez l'un des deux, les deux bases diffèrent. Ce que vous faites sur la tablette ne revient pas sur le PC, et recharger la tablette (voir plus bas) **remplace** sa base, avec ses modifications. **Il n'y a pas encore de sauvegarde de la base de la tablette** : ne modifiez pas vos vraies données sur la tablette avant que cette fonction existe.
 - Une fois installée, elle s'ouvre sans réseau et sans le PC. Le PC n'est nécessaire que pour installer, pour mettre à jour l'application et pour recharger la base.
 
 ### Préparer le PC
@@ -213,7 +213,7 @@ Puis :
 6. Comparez les quatre cartes d'un mois de « Le mois » (Revenus, Dépenses, Épargne, Reste) avec celles du PC : elles doivent être égales.
 7. **Nettoyez** : dans Fichiers, supprimez `compta.db` de « Sur mon iPad », puis videz « Supprimés récemment » (Fichiers y garde un fichier supprimé 30 jours). La seule copie sur la tablette est alors celle de l'application. Sur le PC, arrêtez le serveur, supprimez la copie de `compta.db` (et celle de la clé USB), puis relancez le serveur sans `--offer` et l'application du PC.
 
-Pour rafraîchir la tablette plus tard (de nouvelles opérations sur le PC), recommencez cette section depuis l'étape 1.
+Pour rafraîchir la tablette plus tard (de nouvelles opérations sur le PC), recommencez cette section depuis l'étape 1. Cela remplace la base de la tablette, modifications comprises.
 
 ### Ce que la protection ne couvre pas
 

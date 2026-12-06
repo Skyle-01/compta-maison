@@ -41,7 +41,7 @@ Success: the page shows the same figures as the PC, `Chargée : oui`, `Problème
 The app is open from its icon, with the real database, airplane mode off or on (it does not matter). Nothing here needs the PC. The aim is to find out if the app stays usable and is not discarded by iPadOS, which would send it back to « Démarrage de l'application... ».
 
 1. « Le mois »: open it, change the month with the month selector 5 times (forward and back). Scroll down to the Sankey and the balance tree. Write the longest wait you saw between a tap and the new figures: under 1 s, 1 to 3 s, more than 3 s.
-2. « À classer »: open it, scroll the whole list, open the first group, close it. Same wait question. Do not classify anything: the tablet is read-only and refuses writes.
+2. « À classer »: open it, scroll the whole list, open the first group, close it. Same wait question. Do not classify anything: edits on the real copy have no backup yet (the export of the tablet database is not built).
 3. Open each other page once (Budget, Statistiques, Transactions, Catégories, Règles, Importer, Export, Réglages, Aide), then « Le mois » and « À classer » again.
 4. Use the app like this for 10 minutes in total, without closing it. Watch for the screen « Démarrage de l'application... » appearing by itself: it means iPadOS stopped the page and the backend started again. Count how many times.
 5. Report K at the end of the 10 minutes.
@@ -50,7 +50,7 @@ Write down: the three waits (« Le mois », month change, « À classer »), any
 
 Success: no wait over 3 s, no unexpected restart, no page cut off at 1194 x 834. Note any control that is too small for a finger or that needs a hover.
 
-The time of `recompute_all` cannot be measured: the tablet is read-only and never runs it. It stays open in `tablet-backend-in-browser` for the edit version.
+The time of `recompute_all` and of a write (the whole file is stored again after each one) is not measured by these tests; it stays open in `tablet-edit`.
 
 ## 3. Reloads: count the retries
 
